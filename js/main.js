@@ -68,6 +68,7 @@
 
   let current = -1;
   let shotIndex = 0;
+  let titleTl = null;
   function showProject(i, dir = 1) {
     if (i === current) return;
     const p = allProjets[i];
@@ -82,14 +83,22 @@
     barItems.forEach((li, k) => { li.classList.toggle('is-active', k === i); li.classList.toggle('is-done', k < i); });
     cards.forEach((c) => c.classList.toggle('is-active', Number(c.dataset.index) === i));
     if (window.gsap && motion && prev) {
-      gsap.killTweensOf([next, prev, titleIn]);
-      gsap.set(next, { zIndex: 2 }); gsap.set(prev, { zIndex: 1 });
+      // scroll rapide : on range tous les autres écrans pour qu'il n'en reste que deux
+      screens.forEach((sc) => {
+        if (sc === next || sc === prev) return;
+        gsap.killTweensOf(sc);
+        sc.classList.remove('is-active');
+        gsap.set(sc, { clearProps: 'zIndex,clipPath,transform' });
+      });
+      gsap.killTweensOf([next, prev]);
+      gsap.set(next, { zIndex: 2 }); gsap.set(prev, { zIndex: 1, clipPath: 'inset(0% 0% 0% 0%)' });
       gsap.fromTo(next, { clipPath: dir > 0 ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.75, ease: 'expo.inOut', onComplete: () => { if (prev !== screens[current]) prev.classList.remove('is-active'); } });
       gsap.fromTo(prev, { yPercent: 0 }, { yPercent: dir > 0 ? -12 : 12, duration: 0.75, ease: 'expo.inOut', onComplete: () => gsap.set(prev, { yPercent: 0 }) });
-      gsap.to(titleIn, { yPercent: dir > 0 ? -105 : 105, duration: 0.28, ease: 'power2.in', onComplete: () => {
-        titleIn.textContent = allProjets[current].titre;
-        gsap.fromTo(titleIn, { yPercent: dir > 0 ? 105 : -105 }, { yPercent: 0, duration: 0.6, ease: 'expo.out' });
-      } });
+      if (titleTl) titleTl.kill();
+      titleTl = gsap.timeline()
+        .to(titleIn, { yPercent: dir > 0 ? -105 : 105, duration: 0.28, ease: 'power2.in' })
+        .call(() => { titleIn.textContent = allProjets[current].titre; })
+        .fromTo(titleIn, { yPercent: dir > 0 ? 105 : -105 }, { yPercent: 0, duration: 0.6, ease: 'expo.out', immediateRender: false });
     } else {
       if (prev) prev.classList.remove('is-active');
       titleIn.textContent = p.titre;
@@ -257,16 +266,6 @@
       socialIcons[iconIndex].classList.add('is-active');
     }, 1500);
   }
-
-  /* ---------- Méthode : bandeau au survol ---------- */
-  $$('.method__item').forEach((item) => {
-    const name = $('.method__name', item).textContent;
-    $('.method__marquee', item).innerHTML = Array.from({ length: 6 }, () => `<span>${esc(name)}</span>`).join('');
-    if (finePointer) {
-      item.addEventListener('mouseenter', () => item.classList.add('is-hover'));
-      item.addEventListener('mouseleave', () => item.classList.remove('is-hover'));
-    }
-  });
 
   /* ---------- Liste de l'accueil qui défile toute seule ---------- */
   const heroList = $('.hero__list');
@@ -687,10 +686,16 @@
       const t = drum.o / Math.max(1, n - 1);
       glow.style.transform = `translate(${(46 - 70 * t).toFixed(2)}vw, ${(-18 + 26 * Math.sin(t * Math.PI)).toFixed(2)}vw)`;
     }
+    // la position du tambour suit directement le scroll (avec un peu de douceur)
     const showcaseST = ScrollTrigger.create({
       trigger: '.showcase', start: 'top top', end: () => `+=${(n - 1) * vh() * 0.8}`, pin: true, invalidateOnRefresh: true,
-      animation: gsap.to(drum, { o: n - 1, ease: 'none', onUpdate: renderDrum }),
-      scrub: 0.9,
+    });
+    gsap.ticker.add(() => {
+      const target = showcaseST.progress * (n - 1);
+      if (Math.abs(target - drum.o) < 0.0005) return;
+      drum.o += (target - drum.o) * 0.12;
+      if (Math.abs(target - drum.o) < 0.001) drum.o = target;
+      renderDrum();
     });
     renderDrum();
     window.addEventListener('resize', renderDrum);
@@ -705,22 +710,6 @@
     gsap.from(exploreTitle, { yPercent: 50, autoAlpha: 0, duration: 1, stagger: 0.05, ease: 'expo.out', scrollTrigger: { trigger: '.explore', start: 'top 60%' } });
     gsap.from('.explore__plane', { scale: 0.8, opacity: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.explore', start: 'top 70%' } });
     gsap.from(['.explore__hint', '.explore__note'], { autoAlpha: 0, y: 14, duration: 0.8, stagger: 0.2, delay: 0.5, scrollTrigger: { trigger: '.explore', start: 'top 50%' } });
-
-    // 10. Méthode
-    const methodWords = SplitText.create('.method__title', { type: 'words' }).words;
-    gsap.from(methodWords, { yPercent: 50, autoAlpha: 0, duration: 1, stagger: 0.05, ease: 'expo.out', scrollTrigger: { trigger: '.method', start: 'top 65%' } });
-    gsap.from(['.method .label', '.method__hint'], { autoAlpha: 0, y: 12, duration: 0.8, stagger: 0.15, scrollTrigger: { trigger: '.method', start: 'top 65%' } });
-    $$('.method__name').forEach((name) => {
-      gsap.fromTo(name, { color: 'rgba(37, 36, 34, 0.14)', x: 40 }, { color: 'rgba(37, 36, 34, 1)', x: 0, ease: 'none', scrollTrigger: { trigger: name, start: 'top 88%', end: 'top 58%', scrub: 1 } });
-    });
-    gsap.from('.method__note', { autoAlpha: 0, y: 16, duration: 0.8, scrollTrigger: { trigger: '.method__note', start: 'top 90%' } });
-
-    // 11. Encore un doute ?
-    const q3 = SplitText.create('.doubt__title', { type: 'words' }).words;
-    gsap.timeline({ scrollTrigger: { trigger: '.doubt', start: 'top top', end: '+=120%', pin: true, scrub: 1 } })
-      .fromTo('.doubt__img', { scale: 1.2 }, { scale: 1, duration: 1, ease: 'none' }, 0)
-      .fromTo('.doubt__stage', { '--dark': 0.08 }, { '--dark': 0.58, duration: 0.6 }, 0.2)
-      .fromTo(q3, { opacity: 0, yPercent: 40, filter: 'blur(8px)' }, { opacity: 1, yPercent: 0, filter: 'blur(0px)', stagger: 0.05, duration: 0.3 }, 0.25);
 
     // 12. Pied de page (façon landonorris.com) : le titre monte, la signature s'écrit, la photo remonte,
     // les liens apparaissent un par un
