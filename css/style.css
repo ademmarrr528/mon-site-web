@@ -680,6 +680,52 @@ html.lenis, html.lenis body { height: auto; }
 .showcase__card::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--rust); opacity: 0; transition: opacity .35s; }
 .showcase__card.is-active::after { opacity: 1; }
 
+/* =========================================================
+   10. OUTILS (tourbillon 3D de logos)
+   ========================================================= */
+.tools { position: relative; background: var(--night); color: var(--paper); }
+.tools__stage {
+  position: relative;
+  height: 100vh; height: 100svh; min-height: 600px;
+  overflow: hidden;
+  display: flex; flex-direction: column; align-items: center;
+  padding-top: calc(env(safe-area-inset-top, 0px) + clamp(96px, 14vh, 140px));
+  text-align: center;
+}
+.tools__label { position: relative; z-index: 3; color: var(--sand); }
+.tools__title {
+  position: relative; z-index: 3;
+  margin-top: 14px;
+  max-width: 14em; padding-inline: var(--gutter);
+  font-weight: 500; font-size: clamp(2.2rem, 5vw, 4.8rem); line-height: 1; letter-spacing: -0.045em;
+}
+.tools__title em { font-weight: 400; color: var(--sand); }
+.tools__scene { position: absolute; inset: 0; z-index: 2; perspective: 1100px; pointer-events: none; }
+.tools__swirl { position: absolute; left: 50%; top: 60%; transform-style: preserve-3d; }
+.tool {
+  position: absolute; left: 0; top: 0;
+  width: 92px; margin: -46px 0 0 -46px;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  will-change: transform, opacity;
+}
+.tool__icon {
+  display: grid; place-items: center;
+  width: 100%; aspect-ratio: 1;
+  border-radius: 22%;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.08), 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+.tool__icon b { font-family: 'Figtree', Arial, sans-serif; font-weight: 600; font-size: 2.6em; letter-spacing: -0.02em; line-height: 1; }
+.tool__icon b.is-small { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; font-size: 1.5em; }
+.tool__icon svg { width: 34%; height: auto; }
+.tool__name {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
+  color: rgba(244, 242, 236, 0.7);
+  opacity: var(--names, 0); transform: translateY(calc((1 - var(--names, 0)) * 8px));
+  transition: opacity .5s, transform .5s var(--ease-expo);
+}
+.qmenu__thumb--tool { background: #001e36; color: #31a8ff; font-family: 'Figtree', Arial, sans-serif; font-weight: 600; font-size: 0.8rem; }
+
 /* Visionneuse */
 .viewer { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--paper); }
 .viewer::backdrop { background: rgba(29, 28, 26, 0.94); }
@@ -882,6 +928,9 @@ html.lenis, html.lenis body { height: auto; }
    ========================================================= */
 @media (max-width: 900px) {
   .showcase__col { display: none; }
+  .tool { width: 64px; margin: -32px 0 0 -32px; }
+  .tool__icon b { font-size: 1.8em; }
+  .tool__name { font-size: 0.58rem; }
   .showcase__main { width: auto; padding-left: var(--gutter); padding-right: var(--gutter); justify-content: center; padding-bottom: 6vh; }
   .showcase__head { position: absolute; left: var(--gutter); right: var(--gutter); top: calc(env(safe-area-inset-top, 0px) + 96px); width: auto; }
   .showcase__bar { position: absolute; left: var(--gutter); right: var(--gutter); top: calc(env(safe-area-inset-top, 0px) + 122px); width: auto; }
@@ -934,3 +983,8 @@ html.lenis, html.lenis body { height: auto; }
 .no-motion .reel__stage { height: auto; padding: 140px 0; gap: 30px; display: flex; flex-direction: column; align-items: center; }
 .no-motion .reel__kicker, .no-motion .reel__title { position: static; }
 .no-motion .showcase__col { display: none; }
+.no-motion .tools__stage { height: auto; padding-bottom: 90px; }
+.no-motion .tools__scene { position: static; perspective: none; margin-top: 50px; }
+.no-motion .tools__swirl { position: static; display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; padding: 0 var(--gutter); transform: none; }
+.no-motion .tool { position: static; margin: 0; --names: 1; }
+.no-motion .tool.is-dup { display: none; }

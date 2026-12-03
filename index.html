@@ -74,7 +74,7 @@
       <button class="qmenu__toggle" type="button" aria-expanded="false" aria-controls="qmenu-list">
         <span class="qmenu__label" aria-hidden="true">
           <span class="qmenu__roll">
-            <span>Accueil</span><span>Parcours</span><span>À propos</span><span>Projets</span><span>Contact</span>
+            <span>Accueil</span><span>Parcours</span><span>À propos</span><span>Projets</span><span>Outils</span><span>Contact</span>
           </span>
         </span>
         <span class="sr-only">Menu</span>
@@ -85,7 +85,8 @@
         <li><a class="qmenu__item" href="#parcours" data-index="1"><span class="qmenu__thumb"><img src="assets/img/journal-1.webp" alt=""></span><span class="qmenu__text">Parcours</span></a></li>
         <li><a class="qmenu__item" href="#reseaux" data-index="2"><span class="qmenu__thumb"><img src="assets/img/menu-2.webp" alt=""></span><span class="qmenu__text">À propos</span></a></li>
         <li><a class="qmenu__item" href="#projets" data-index="3"><span class="qmenu__thumb qmenu__thumb--poster"><img src="assets/projets/dernier-tour.webp" alt=""></span><span class="qmenu__text">Projets</span></a></li>
-        <li><a class="qmenu__item" href="#contact" data-index="4"><span class="qmenu__thumb qmenu__thumb--rust"><svg><use href="#macaron"/></svg></span><span class="qmenu__text">Contact</span></a></li>
+        <li><a class="qmenu__item" href="#outils" data-index="4"><span class="qmenu__thumb qmenu__thumb--tool"><b>Ps</b></span><span class="qmenu__text">Outils</span></a></li>
+        <li><a class="qmenu__item" href="#contact" data-index="5"><span class="qmenu__thumb qmenu__thumb--rust"><svg><use href="#macaron"/></svg></span><span class="qmenu__text">Contact</span></a></li>
       </ul>
     </nav>
     </div>
@@ -280,10 +281,18 @@
       <p class="note explore__note">Clique sur une affiche<svg class="note__arrow"><use href="#fleche"/></svg></p>
     </section>
 
+    <!-- 10. OUTILS : les logos tourbillonnent en 3D, se resserrent au scroll puis se rangent (rempli par js/main.js) -->
+    <section class="tools" id="outils" data-header="light" data-menu="4" aria-label="Les outils que je maîtrise">
+      <div class="tools__stage">
+        <p class="label tools__label">( Mes outils )</p>
+        <h2 class="tools__title">Les outils que <em>je maîtrise.</em></h2>
+        <div class="tools__scene"><div class="tools__swirl"></div></div>
+      </div>
+    </section>
   </main>
 
   <!-- 12. PIED DE PAGE (façon landonorris.com) : panneau sombre qui monte, titre, signature, photo détourée -->
-  <footer class="lfoot" id="contact" data-header="dark" data-menu="4">
+  <footer class="lfoot" id="contact" data-header="dark" data-menu="5">
     <div class="lfoot__panel">
       <svg class="lfoot__tab" viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26C44 26 52 0 96 0H304C348 0 356 26 400 26Z"/></svg>
       <div class="lfoot__topo" aria-hidden="true"></div>
@@ -298,7 +307,7 @@
 
       <nav class="lfoot__col lfoot__col--left" aria-label="Pages">
         <p class="lfoot__label">Pages</p>
-        <a href="#top">Accueil</a><a href="#parcours">Parcours</a><a href="#reseaux">Réseaux</a><a href="#projets">Projets</a>
+        <a href="#top">Accueil</a><a href="#parcours">Parcours</a><a href="#reseaux">Réseaux</a><a href="#projets">Projets</a><a href="#outils">Outils</a>
         <a class="lfoot__accent" href="mailto:prenom.nom@email.fr">Contact</a>
       </nav>
       <nav class="lfoot__col lfoot__col--right" aria-label="Réseaux">
