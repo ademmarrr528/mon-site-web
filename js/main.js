@@ -291,16 +291,8 @@
     } catch (err) { /* SVG pas encore affiché */ }
   }
 
-  /* ---------- Grand mot (IMPACT) ajusté à la largeur de l'écran ---------- */
-  function fitWords() {
-    const el = $('.bigword__word');
-    el.style.fontSize = '100px';
-    const size = (100 * window.innerWidth * 0.88) / el.scrollWidth;
-    el.style.fontSize = `${Math.min(size, window.innerHeight * 0.9).toFixed(1)}px`;
-  }
-  fitWords();
   fitHeroName();
-  if (document.fonts) document.fonts.ready.then(() => { fitWords(); fitHeroName(); });
+  if (document.fonts) document.fonts.ready.then(() => { fitHeroName(); });
 
   /* ---------- Galerie à explorer (façon duda.works) ---------- */
   const explore = $('.explore');
@@ -414,7 +406,6 @@
   window.addEventListener('resize', () => {
     if (window.innerWidth === lastWidth) return; // ignore la barre d'adresse mobile
     lastWidth = window.innerWidth;
-    fitWords();
     buildGallery();
     if (motion) ScrollTrigger.refresh();
   });
@@ -455,7 +446,6 @@
   gsap.set(heroSvg, { '--hero-ink': '#f4f2ec' });
 
   Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), wait(2500)]).then(() => {
-    fitWords();
     fitHeroName();
     buildWorld();
     buildScrollAnimations();
@@ -665,36 +655,6 @@
       scrollTrigger: { trigger: fan, start: 'top bottom', end: 'center 58%', scrub: 1, invalidateOnRefresh: true },
     });
     gsap.from(['.socials__follow', '.socials__links a'], { autoAlpha: 0, y: 16, duration: 0.8, stagger: 0.06, ease: 'power3.out', scrollTrigger: { trigger: '.socials__follow', start: 'top 94%' } });
-
-    // 5. Définition
-    const typed = SplitText.create('.typed', { type: 'chars' }).chars;
-    gsap.timeline({ scrollTrigger: { trigger: '.authors', start: 'top 55%' } })
-      .from('.authors__text', { autoAlpha: 0, duration: 0.6 })
-      .from(typed, { autoAlpha: 0, duration: 0.01, stagger: 0.12 }, '+=0.2');
-    // Définition (comme ownitt.fr) : les crochets arrivent des côtés, ADEM monte, l'étoile apparaît,
-    // la définition s'allume mot par mot, puis les logos
-    const brackets = $$('.def__bracket');
-    brackets.forEach((b) => { b.style.transform = 'none'; });
-    gsap.set('.def__bracket--left', { yPercent: -50, xPercent: -260, opacity: 0 });
-    gsap.set('.def__bracket--right', { yPercent: -50, scaleX: -1, xPercent: 260, opacity: 0 });
-    gsap.to(brackets, { xPercent: 0, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: '.definition', start: 'top bottom', end: 'top 10%', scrub: 1 } });
-    gsap.timeline({ scrollTrigger: { trigger: '.def__inner', start: 'top 75%' } })
-      .from('.def__kicker', { autoAlpha: 0, y: 12, duration: 0.6, ease: 'power2.out' })
-      .from('.def__word', { yPercent: 108, duration: 1.2, ease: 'expo.out' }, 0.1)
-      .from('.def__star', { scale: 0, rotation: -180, duration: 1.1, ease: 'back.out(1.6)' }, 0.55)
-      .from('.def__pron', { autoAlpha: 0, y: 14, duration: 0.7, ease: 'power2.out' }, 0.6)
-      .from('.def__num', { autoAlpha: 0, duration: 0.4 }, 0.75);
-    gsap.fromTo('.def__w', { opacity: 0.06, y: 10 }, { opacity: 1, y: 0, stagger: 0.06, ease: 'none', scrollTrigger: { trigger: '.def__text', start: 'top 85%', end: 'bottom 50%', scrub: 1 } });
-    gsap.from(['.def__syn', '.def__authors'], { autoAlpha: 0, y: 12, duration: 0.7, stagger: 0.12, ease: 'power2.out', scrollTrigger: { trigger: '.def__syn', start: 'top 92%' } });
-    gsap.from('.def__logos', { autoAlpha: 0, y: 30, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: '.definition', start: 'top 35%' } });
-
-    // 6. Grand mot rempli d'une photo, puis la question
-    const q1 = SplitText.create('.bigword__question', { type: 'words' }).words;
-    gsap.timeline({ scrollTrigger: { trigger: '.bigword', start: 'top top', end: '+=170%', pin: true, scrub: 1 } })
-      .fromTo('.bigword__word', { scale: 1.9 }, { scale: 0.92, duration: 0.5, ease: 'power2.out' }, 0)
-      .fromTo('.bigword__word', { backgroundPosition: '50% 20%' }, { backgroundPosition: '50% 80%', duration: 1, ease: 'none' }, 0)
-      .to('.bigword__word', { opacity: 0.3, duration: 0.2 }, 0.55)
-      .fromTo(q1, { opacity: 0, yPercent: 40, filter: 'blur(8px)' }, { opacity: 1, yPercent: 0, filter: 'blur(0px)', stagger: 0.04, duration: 0.25 }, 0.55);
 
     // 7. La promesse
     const promiseWords = SplitText.create('.promise__title', { type: 'words' }).words;
