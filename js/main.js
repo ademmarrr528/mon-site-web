@@ -237,18 +237,6 @@
     }, 1800);
   }
 
-  /* ---------- Entreprises : pastilles en verre qui défilent ---------- */
-  // h = hauteur du logo dans la pastille, r = largeur / hauteur de l'image
-  const clients = [
-    { nom: 'Francap Distribution', logo: 'assets/logos/francap.png', h: 30, r: '734 / 160' },
-    { nom: 'Bureau Vallée', logo: 'assets/logos/bureau-vallee.png', h: 40, r: '323 / 160' },
-    { nom: 'Diapar', logo: 'assets/logos/diapar.png', h: 26, r: '705 / 160' },
-    { nom: 'Coccinelle', logo: 'assets/logos/coccinelle.png', h: 24, r: '1057 / 160' },
-  ];
-  const clientSet = (hidden) => `<div class="clients__set"${hidden ? ' aria-hidden="true"' : ''}>${clients.map((c) => `<span class="glass" role="img" aria-label="${esc(c.nom)}"><span class="clients__logo" style="-webkit-mask-image:url('${c.logo}');mask-image:url('${c.logo}');--h:${c.h}px;--r:${c.r}"></span></span>`).join('')}</div>`;
-  // la piste contient 2 moitiés identiques (3 séries chacune) : elle glisse de -50 % puis recommence
-  $('.clients__track').innerHTML = Array.from({ length: 6 }, (_, i) => clientSet(i > 0)).join('');
-
   /* ---------- Nom de l'accueil : le cadre SVG épouse le texte ---------- */
   const heroSvg = $('.hero__svg');
   function fitHeroName() {
@@ -488,7 +476,6 @@
       .from('.hero__texts > *', { y: 24, autoAlpha: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out' }, restAt + 0.2)
       .from('.hero__note', { autoAlpha: 0, y: -10, rotation: 14, duration: 0.8, ease: 'back.out(2)' }, restAt + 0.6)
       .from('.hero__sound-note', { autoAlpha: 0, y: 10, duration: 0.8, ease: 'back.out(2)' }, restAt + 1);
-    tl.from('.clients', { autoAlpha: 0, y: 30, duration: 1.1, ease: 'expo.out' }, restAt + 0.5);
     tl.timeScale(1.15); // un poil plus rapide
     return tl;
   }
@@ -572,7 +559,6 @@
       },
     })
       .to(['.hero__name', '.hero__note', '.hero__sound-note', '.hero__texts'], { y: -70, autoAlpha: 0, duration: 0.25, stagger: 0.03, ease: 'power2.in' }, 0)
-      .to('.clients', { y: 40, autoAlpha: 0, duration: 0.2, ease: 'power2.in' }, 0)
       .to(badgeWrap, { y: () => vh() / 2 - (badgeWrap.offsetTop + badgeWrap.offsetHeight / 2), duration: 0.3, ease: 'power2.inOut' }, 0.05)
       .to(badgeWrap, { scale: 70, rotation: 160, duration: 0.65, ease: 'power3.in' }, 0.32)
       .to('.hero', { backgroundColor: '#546a55', duration: 0.2, ease: 'none' }, 0.78)

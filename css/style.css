@@ -351,56 +351,6 @@ html.lenis, html.lenis body { height: auto; }
 }
 @keyframes scrollLine { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
 
-/* Entreprises : logos dans des pastilles en verre (façon boutons iOS « Liquid Glass ») qui défilent */
-.clients {
-  position: absolute; left: 0; right: 0; bottom: clamp(18px, 4vh, 40px); z-index: 3;
-  display: flex; flex-direction: column; align-items: center; gap: 12px;
-  pointer-events: none;
-}
-.clients__marquee {
-  width: 100%; overflow: hidden;
-  padding: 14px 0 22px;                       /* laisse la place aux ombres des pastilles */
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
-          mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
-}
-.clients__track { display: flex; width: max-content; animation: marqueeX 46s linear infinite; }
-.clients__set { display: flex; gap: 16px; padding-right: 16px; }
-.glass {
-  position: relative; isolation: isolate;
-  display: inline-flex; align-items: center; justify-content: center;
-  height: 60px; padding: 0 32px;
-  border-radius: 999px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.28) 55%, rgba(255, 255, 255, 0.42) 100%);
-  -webkit-backdrop-filter: blur(14px) saturate(170%);
-          backdrop-filter: blur(14px) saturate(170%);
-  box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),     /* reflet en haut */
-    inset 0 -1.5px 2px rgba(255, 255, 255, 0.6),     /* rebond de lumière en bas */
-    inset 0 0 0 1px rgba(255, 255, 255, 0.55),       /* tranche du verre */
-    inset 0 -8px 14px -10px rgba(37, 36, 34, 0.08),
-    0 1px 2px rgba(37, 36, 34, 0.08),
-    0 12px 28px -6px rgba(37, 36, 34, 0.16);
-}
-/* reflet brillant en haut à gauche, comme sur le verre des boutons iOS */
-.glass::before {
-  content: ""; position: absolute; inset: 1px; z-index: -1; border-radius: inherit;
-  background: radial-gradient(120% 90% at 18% 0%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 55%);
-  opacity: 0.8;
-}
-/* légère réfraction colorée sur le bord bas */
-.glass::after {
-  content: ""; position: absolute; left: 12%; right: 12%; bottom: 1px; height: 40%; z-index: -1; border-radius: 0 0 999px 999px;
-  background: radial-gradient(60% 100% at 50% 100%, rgba(84, 106, 85, 0.10), transparent 70%);
-}
-.clients__logo {
-  display: block; height: var(--h, 26px); aspect-ratio: var(--r);
-  background: var(--ink);
-  -webkit-mask-position: center; -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat;
-          mask-position: center;         mask-size: contain;         mask-repeat: no-repeat;
-  opacity: 0.86;
-}
-
 /* Sphère d'affiches (après que le macaron a rempli l'écran) */
 .world {
   position: absolute; inset: 0; z-index: 2;
@@ -1053,10 +1003,6 @@ html.lenis, html.lenis body { height: auto; }
   .sound__label { display: none; }
   .hero__sound-note { right: calc(var(--gutter) + 100px); font-size: 1rem; }
   .hero__note { display: none; }
-  .glass { height: 50px; padding: 0 24px; }
-  .clients__logo { height: calc(var(--h, 26px) * 0.78); }
-  .clients__set { gap: 12px; padding-right: 12px; }
-  .clients__track { animation-duration: 36s; }
   .world__sphere { --tw: 12vw; --r: 35vw; }
   .world__scene { padding-bottom: 14vh; }
   .loader__note { display: none; }
