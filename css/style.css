@@ -687,56 +687,117 @@ html.lenis, html.lenis body { height: auto; }
 .promise__next::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 1px; height: 56px; background: var(--line-paper); }
 
 /* =========================================================
-   8. PROJETS (cartes façon lookbook)
+   8. PROJETS (le projet au centre, les autres en tambour sur les côtés)
    ========================================================= */
-.projects { position: relative; }
-.projects__stage { position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; background: var(--paper); }
-.slide {
-  position: absolute; inset: 0;
-  display: flex; flex-direction: column;
-  padding: calc(env(safe-area-inset-top, 0px) + 100px) calc(var(--gutter) + 50px) 50px var(--gutter);
-  background: var(--bg, var(--paper));
-  color: var(--ink);
+.showcase { position: relative; background: #141312; color: var(--paper); }
+.showcase__stage {
+  position: relative;
+  height: 100vh; height: 100svh; min-height: 640px;
   overflow: hidden;
-  will-change: transform;
+  /* trame de petits points, comme un écran */
+  background:
+    radial-gradient(circle, rgba(244, 242, 236, 0.07) 0.9px, transparent 1.4px) 0 0 / 9px 9px,
+    #141312;
 }
-.slide__top { display: flex; justify-content: space-between; gap: 16px; font-weight: 500; font-size: 0.85rem; color: var(--muted-ink); }
-.slide__top b { color: var(--ink); font-weight: 600; }
-.slide__body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.45fr); align-items: center; gap: clamp(28px, 4vw, 70px); }
-.slide__text { position: relative; z-index: 2; display: grid; gap: 14px; justify-items: start; }
-.slide__tags { font-weight: 500; font-size: 0.85rem; color: var(--muted-ink); }
-.slide__title { font-weight: 500; font-size: clamp(2.3rem, 4.4vw, 4.2rem); line-height: 1; letter-spacing: -0.045em; }
-.slide__desc { max-width: 25em; font-size: clamp(0.98rem, 1.15vw, 1.1rem); line-height: 1.45; color: var(--muted-ink); }
-.slide__link { display: inline-flex; align-items: center; gap: 12px; margin-top: 6px; }
-.slide__note { margin: 4px 0 0 30px; transform: rotate(-5deg); color: var(--ink); }
-.slide__media {
-  position: relative; z-index: 1;
-  aspect-ratio: 16 / 9.4; max-height: 62vh; max-width: 100%;
-  justify-self: end; width: 100%;
-  border-radius: var(--radius);
-  background: var(--c, var(--stone));
-  overflow: hidden;
-}
-.slide__media img { position: absolute; left: 50%; top: 7%; height: 86%; width: auto; max-width: none; transform: translateX(-50%); border-radius: 6px; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.28); }
-/* Projet avec une mise en situation en paysage : l'image remplit tout le cadre */
-.slide__media--wide img { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; transform: none; border-radius: 0; box-shadow: none; }
-.slide__num {
-  position: absolute; right: calc(var(--gutter) + 40px); bottom: -0.14em;
-  font-family: var(--f-display); font-stretch: 75%; font-weight: 700;
-  font-size: clamp(8rem, 20vw, 19rem); line-height: 0.8; letter-spacing: -0.02em;
-  color: rgba(37, 36, 34, 0.06);
+/* halo rouille en trame de points qui se déplace avec le scroll */
+.showcase__glow {
+  position: absolute; left: 0; top: 0; width: 62vw; height: 62vw; z-index: 0;
+  background: radial-gradient(circle, var(--rust) 1.7px, transparent 2.3px) 0 0 / 9px 9px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 10%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
+          mask-image: radial-gradient(closest-side, #000 10%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
+  opacity: 0.75;
+  transform: translate(46vw, -18vw);
   pointer-events: none;
 }
-.projects__index {
-  position: absolute; right: calc(var(--gutter) - 10px); top: 50%; z-index: 5; transform: translateY(-50%);
-  display: grid; gap: 10px;
-  font-weight: 600; font-size: 0.72rem; font-variant-numeric: tabular-nums;
-  color: rgba(37, 36, 34, 0.32);
+.showcase__main {
+  position: relative; z-index: 2;
+  width: min(48vw, 860px); height: 100%;
+  margin: 0 auto;
+  display: flex; flex-direction: column; align-items: center;
+  padding-top: calc(env(safe-area-inset-top, 0px) + clamp(84px, 11vh, 110px));
 }
-.projects__index li { display: flex; align-items: center; justify-content: flex-end; gap: 8px; transition: color .4s; }
-.projects__index li::before { content: ""; width: 0; height: 1px; background: currentColor; transition: width .5s var(--ease-elegant); }
-.projects__index li.is-active { color: var(--ink); }
-.projects__index li.is-active::before { width: 14px; }
+.showcase__head {
+  width: 100%;
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.showcase__star { margin-right: 12px; color: var(--rust); font-size: 1.2em; }
+.showcase__num { margin-right: 10px; color: rgba(244, 242, 236, 0.45); }
+.showcase__count {
+  font-family: var(--f-display); font-stretch: 75%; font-weight: 600; font-size: 1.5rem; letter-spacing: 0.02em;
+  color: transparent; -webkit-text-stroke: 1px var(--rust);
+}
+.showcase__bar { width: 100%; display: flex; gap: 4px; margin-top: 12px; }
+.showcase__bar li { flex: 1; }
+.showcase__bar button {
+  display: block; width: 100%; height: 14px; padding: 0; border: 0; background: none; cursor: pointer;
+}
+.showcase__bar button::before {
+  content: ""; display: block; height: 2px; margin-top: 6px;
+  background: rgba(244, 242, 236, 0.16);
+  transition: background-color .4s, transform .4s var(--ease-expo);
+}
+.showcase__bar .is-done button::before { background: rgba(244, 242, 236, 0.45); }
+.showcase__bar .is-active button::before { background: var(--rust); transform: scaleY(1.6); }
+.showcase__frame {
+  position: relative;
+  width: 100%; aspect-ratio: 16 / 10; max-height: 54vh;
+  margin-top: clamp(16px, 3.4vh, 34px);
+  padding: 0; border: 0; background: #0c0b0b;
+  cursor: pointer;
+}
+.showcase__screens { position: absolute; inset: 0; overflow: hidden; }
+.showcase__screen { position: absolute; inset: 0; visibility: hidden; background: var(--c, #222); }
+.showcase__screen.is-active { visibility: visible; }
+.showcase__shot { position: absolute; inset: 0; overflow: hidden; }
+.showcase__shot img { width: 100%; height: 100%; object-fit: cover; }
+/* affiche en hauteur : posée au centre sur la couleur du projet */
+.showcase__shot--poster img { position: absolute; left: 50%; top: 8%; width: auto; height: 84%; object-fit: contain; transform: translateX(-50%); box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35); }
+.showcase__corner { position: absolute; z-index: 2; width: 16px; height: 16px; border: 0 solid rgba(244, 242, 236, 0.85); pointer-events: none; }
+.showcase__corner--tl { left: 10px; top: 10px; border-width: 1px 0 0 1px; }
+.showcase__corner--tr { right: 10px; top: 10px; border-width: 1px 1px 0 0; }
+.showcase__corner--bl { left: 10px; bottom: 10px; border-width: 0 0 1px 1px; }
+.showcase__corner--br { right: 10px; bottom: 10px; border-width: 0 1px 1px 0; }
+.showcase__title {
+  position: relative; z-index: 3;
+  margin-top: clamp(-34px, -2.6vw, -18px);
+  overflow: hidden;
+  font-family: var(--f-display); font-stretch: 75%; font-weight: 700;
+  font-size: clamp(3rem, 6.4vw, 6.6rem); line-height: 1.02; letter-spacing: -0.005em; text-transform: uppercase;
+  text-align: center; white-space: nowrap;
+  color: var(--paper);
+}
+.showcase__title-in { display: inline-block; }
+.showcase__meta {
+  display: flex; gap: 22px; align-items: center; margin-top: 6px;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: rgba(244, 242, 236, 0.55);
+}
+.showcase__open { color: var(--paper); }
+/* colonnes de cartes sur les côtés, courbées comme un tambour */
+.showcase__col {
+  position: absolute; top: 0; bottom: 0; z-index: 1;
+  width: 17.5vw;
+  perspective: 900px;
+}
+.showcase__col--left { left: 3.2vw; }
+.showcase__col--right { right: 3.2vw; }
+.showcase__card {
+  position: absolute; left: 0; top: 50%;
+  width: 100%; aspect-ratio: 16 / 10;
+  margin-top: -5.47vw;                      /* moitié de la hauteur de la carte */
+  padding: 0; border: 0; background: var(--c, #222);
+  overflow: hidden;
+  cursor: pointer;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+.showcase__card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.showcase__card.is-poster img { width: auto; height: 84%; margin: 4% auto 0; object-fit: contain; }
+.showcase__card::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--rust); opacity: 0; transition: opacity .35s; }
+.showcase__card.is-active::after { opacity: 1; }
 
 /* Visionneuse */
 .viewer { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--paper); }
@@ -987,11 +1048,12 @@ html.lenis, html.lenis body { height: auto; }
    RESPONSIVE
    ========================================================= */
 @media (max-width: 900px) {
-  .slide { padding: calc(env(safe-area-inset-top, 0px) + 86px) var(--gutter) 36px; }
-  .slide__body { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 22px; }
-  .slide__media { order: -1; justify-self: stretch; max-height: 40vh; }
-  .slide__note { display: none; }
-  .projects__index { display: none; }
+  .showcase__col { display: none; }
+  .showcase__main { width: auto; padding-left: var(--gutter); padding-right: var(--gutter); justify-content: center; padding-bottom: 6vh; }
+  .showcase__head { position: absolute; left: var(--gutter); right: var(--gutter); top: calc(env(safe-area-inset-top, 0px) + 96px); width: auto; }
+  .showcase__bar { position: absolute; left: var(--gutter); right: var(--gutter); top: calc(env(safe-area-inset-top, 0px) + 122px); width: auto; }
+  .showcase__title { font-size: clamp(2.4rem, 12vw, 4rem); white-space: normal; }
+  .showcase__glow { width: 120vw; height: 120vw; }
   .world__note { display: none; }
   .journey__intro { width: 78vw; }
   .level { width: 76vw; }
@@ -1043,5 +1105,4 @@ html.lenis, html.lenis body { height: auto; }
 .no-motion .reel__box { transform: none; height: auto; aspect-ratio: 16 / 9; width: min(90vw, 1100px); border-radius: var(--radius); }
 .no-motion .reel__stage { height: auto; padding: 140px 0; gap: 30px; display: flex; flex-direction: column; align-items: center; }
 .no-motion .reel__kicker, .no-motion .reel__title { position: static; }
-.no-motion .projects__stage { height: auto; overflow: visible; }
-.no-motion .slide { position: relative; min-height: 100vh; }
+.no-motion .showcase__col { display: none; }

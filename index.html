@@ -287,10 +287,26 @@
     </section>
 
     <!-- 8. PROJETS : une diapositive par projet (remplies par js/main.js) -->
-    <section class="projects" id="projets" data-header="dark" data-menu="3">
-      <div class="projects__stage">
-        <div class="projects__slides"></div>
-        <ol class="projects__index" aria-hidden="true"></ol>
+    <!-- 8. PROJETS : le projet au centre, les autres défilent en tambour sur les côtés (rempli par js/main.js) -->
+    <section class="showcase" id="projets" data-header="light" data-menu="3" aria-label="Projets sélectionnés">
+      <div class="showcase__stage">
+        <span class="showcase__glow" aria-hidden="true"></span>
+        <div class="showcase__col showcase__col--left" aria-hidden="true"></div>
+        <div class="showcase__col showcase__col--right" aria-hidden="true"></div>
+        <div class="showcase__main">
+          <div class="showcase__head">
+            <p><span class="showcase__star" aria-hidden="true">&#10033;</span><span class="showcase__num">(03)</span> Projets sélectionnés</p>
+            <span class="showcase__count" aria-hidden="true">01</span>
+          </div>
+          <ol class="showcase__bar" aria-label="Choisir un projet"></ol>
+          <button class="showcase__frame" type="button" aria-label="Voir le projet en grand">
+            <span class="showcase__screens"></span>
+            <span class="showcase__corner showcase__corner--tl"></span><span class="showcase__corner showcase__corner--tr"></span>
+            <span class="showcase__corner showcase__corner--bl"></span><span class="showcase__corner showcase__corner--br"></span>
+          </button>
+          <h3 class="showcase__title" aria-live="polite"><span class="showcase__title-in"></span></h3>
+          <p class="showcase__meta"><span class="showcase__type"></span><span class="showcase__open">Voir le projet <span aria-hidden="true">&#8599;</span></span></p>
+        </div>
       </div>
     </section>
 

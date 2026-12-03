@@ -11,7 +11,6 @@
 
   const root = document.documentElement;
   const allProjets = window.PROJETS || [];
-  const projets = allProjets.slice(0, 8);
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const motion = !!(window.gsap && window.ScrollTrigger && window.SplitText) && !reduceMotion;
@@ -49,30 +48,76 @@
   });
   viewer.addEventListener('close', () => { if (lenis) lenis.start(); });
 
-  /* ---------- Diapositives des projets ---------- */
+  /* ---------- Projets : le projet au centre, les autres en tambour sur les côtés ---------- */
   const categories = { affiche: 'Affiche', print: 'Print', edition: 'Édition', bannieres: 'Bannières web', web: 'Concept web' };
-  const slideBgs = ['#f4f2ec', '#e6e2d8']; // crème et gris pierre en alternance
-  $('.projects__slides').innerHTML = projets.map((p, i) => `
-    <article class="slide" style="--bg:${slideBgs[i % 2]};--c:${esc(p.couleur)}" aria-label="Projet ${i + 1} : ${esc(p.titre)}">
-      <div class="slide__top"><span><b>${pad(i + 1)}</b> / Projets</span><span>${esc(categories[p.categorie] || p.categorie)}</span></div>
-      <div class="slide__body">
-        <div class="slide__text">
-          <p class="slide__tags">${esc(p.type)} · ${esc(p.annee)}</p>
-          <h3 class="slide__title">${esc(p.titre)}</h3>
-          <p class="slide__desc">${esc(p.description)}</p>
-          <button class="pill pill--dark slide__link" type="button" data-index="${i}">Voir le projet <span class="round round--light" aria-hidden="true">→</span></button>
-          ${i === 0 ? '<p class="note slide__note">Clique pour l\'agrandir</p>' : ''}
-        </div>
-        <figure class="slide__media${p.apercu ? ' slide__media--wide' : ''}"><img src="${esc(p.apercu || p.image)}" alt="${esc(p.titre)}, ${esc(p.type)}" loading="lazy" width="${p.apercu ? 2000 : 640}" height="${p.apercu ? 1175 : 960}"></figure>
-      </div>
-      <span class="slide__num" aria-hidden="true">${pad(i + 1)}</span>
-    </article>`).join('');
-  $('.projects__index').innerHTML = projets.map((p, i) => `<li${i === 0 ? ' class="is-active"' : ''}>${pad(i + 1)}</li>`).join('');
-  const slides = $$('.slide');
-  const indexItems = $$('.projects__index li');
-  $('.projects__slides').addEventListener('click', (e) => {
-    const btn = e.target.closest('.slide__link');
-    if (btn) openViewer(projets[Number(btn.dataset.index)]);
+  const showcase = $('.showcase');
+  const screensBox = $('.showcase__screens', showcase);
+  const titleIn = $('.showcase__title-in', showcase);
+  const countEl = $('.showcase__count', showcase);
+  const typeEl = $('.showcase__type', showcase);
+  const bar = $('.showcase__bar', showcase);
+  // Images qui défilent dans l'écran central, comme une vidéo du projet
+  const shotsOf = (p) => (p.galerie && p.galerie.length > 1 ? p.galerie.map((g) => g.image) : [p.apercu || p.image]);
+  screensBox.innerHTML = allProjets.map((p, i) => `<div class="showcase__screen" style="--c:${esc(p.couleur)}" data-index="${i}">${shotsOf(p).map((src, k) => `<span class="showcase__shot${src === p.apercu ? '' : ' showcase__shot--poster'}"${k ? ' style="visibility:hidden"' : ''}><img src="${esc(src)}" alt="${k ? '' : `${esc(p.titre)}, ${esc(p.type)}`}" loading="lazy"></span>`).join('')}</div>`).join('');
+  const screens = $$('.showcase__screen', screensBox);
+  bar.innerHTML = allProjets.map((p, i) => `<li><button type="button" data-index="${i}" aria-label="Projet ${i + 1} : ${esc(p.titre)}"></button></li>`).join('');
+  const barItems = $$('li', bar);
+  const cardHTML = allProjets.map((p, i) => `<button class="showcase__card${p.apercu ? '' : ' is-poster'}" type="button" tabindex="-1" data-index="${i}" style="--c:${esc(p.couleur)}"><img src="${esc(p.apercu || p.image)}" alt="" loading="lazy" draggable="false"></button>`).join('');
+  $$('.showcase__col', showcase).forEach((col) => { col.innerHTML = cardHTML; });
+  const cards = $$('.showcase__card', showcase);
+
+  let current = -1;
+  let shotIndex = 0;
+  function showProject(i, dir = 1) {
+    if (i === current) return;
+    const p = allProjets[i];
+    const prev = screens[current];
+    current = i;
+    shotIndex = 0;
+    const next = screens[i];
+    $$('.showcase__shot', next).forEach((shot, k) => { shot.style.visibility = k ? 'hidden' : 'visible'; if (window.gsap) gsap.set(shot, { yPercent: 0, clearProps: 'filter' }); });
+    next.classList.add('is-active');
+    countEl.textContent = pad(i + 1);
+    typeEl.textContent = `${categories[p.categorie] || p.categorie} · ${p.annee}`;
+    barItems.forEach((li, k) => { li.classList.toggle('is-active', k === i); li.classList.toggle('is-done', k < i); });
+    cards.forEach((c) => c.classList.toggle('is-active', Number(c.dataset.index) === i));
+    if (window.gsap && motion && prev) {
+      gsap.killTweensOf([next, prev, titleIn]);
+      gsap.set(next, { zIndex: 2 }); gsap.set(prev, { zIndex: 1 });
+      gsap.fromTo(next, { clipPath: dir > 0 ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.75, ease: 'expo.inOut', onComplete: () => { if (prev !== screens[current]) prev.classList.remove('is-active'); } });
+      gsap.fromTo(prev, { yPercent: 0 }, { yPercent: dir > 0 ? -12 : 12, duration: 0.75, ease: 'expo.inOut', onComplete: () => gsap.set(prev, { yPercent: 0 }) });
+      gsap.to(titleIn, { yPercent: dir > 0 ? -105 : 105, duration: 0.28, ease: 'power2.in', onComplete: () => {
+        titleIn.textContent = allProjets[current].titre;
+        gsap.fromTo(titleIn, { yPercent: dir > 0 ? 105 : -105 }, { yPercent: 0, duration: 0.6, ease: 'expo.out' });
+      } });
+    } else {
+      if (prev) prev.classList.remove('is-active');
+      titleIn.textContent = p.titre;
+    }
+  }
+  showProject(0);
+  // l'écran du projet en cours fait défiler ses images toutes seules
+  let showcaseVisible = false;
+  if ('IntersectionObserver' in window) new IntersectionObserver((e) => { showcaseVisible = e[0].isIntersecting; }).observe(showcase);
+  if (!reduceMotion) {
+    setInterval(() => {
+      if (!showcaseVisible || !window.gsap) return;
+      const shots = $$('.showcase__shot', screens[current]);
+      if (shots.length < 2) return;
+      const from = shots[shotIndex];
+      shotIndex = (shotIndex + 1) % shots.length;
+      const to = shots[shotIndex];
+      to.style.visibility = 'visible';
+      gsap.set(to, { zIndex: 2 }); gsap.set(from, { zIndex: 1 });
+      gsap.fromTo(to, { yPercent: 100 }, { yPercent: 0, duration: 0.9, ease: 'expo.inOut' });
+      gsap.to(from, { yPercent: -30, filter: 'brightness(0.5)', duration: 0.9, ease: 'expo.inOut', onComplete: () => { from.style.visibility = 'hidden'; gsap.set(from, { yPercent: 0, clearProps: 'filter' }); } });
+    }, 2600);
+  }
+  let goToProject = (i) => showProject(i, i > current ? 1 : -1);   // remplacé par le scroll quand les animations sont actives
+  showcase.addEventListener('click', (e) => {
+    const pick = e.target.closest('.showcase__card, .showcase__bar button');
+    if (pick) { goToProject(Number(pick.dataset.index)); return; }
+    if (e.target.closest('.showcase__frame')) openViewer(allProjets[current]);
   });
 
   /* ---------- Sélection : les affiches défilent dans le cadre ---------- */
@@ -656,26 +701,44 @@
     gsap.from(promiseWords, { yPercent: 50, autoAlpha: 0, duration: 1, stagger: 0.05, ease: 'expo.out', scrollTrigger: { trigger: '.promise', start: 'top 60%' } });
     gsap.from(['.promise .label', '.promise__next'], { autoAlpha: 0, y: 14, duration: 0.8, stagger: 0.2, scrollTrigger: { trigger: '.promise', start: 'top 60%' } });
 
-    // 8. Projets : chaque diapositive recouvre la précédente
-    if (slides.length > 1) {
-      gsap.set(slides.slice(1), { yPercent: 100 });
-      const pTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: '.projects', start: 'top top', end: () => `+=${(slides.length - 1) * vh() * 1.1}`, pin: true, scrub: 1, invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            const active = Math.min(slides.length - 1, Math.round(self.progress * (slides.length - 1 + 0.3) - 0.15));
-            indexItems.forEach((li, i) => li.classList.toggle('is-active', i === Math.max(0, active)));
-          },
-        },
+    // 8. Projets : la section reste épinglée, chaque « cran » de scroll passe au projet suivant ;
+    // les colonnes de cartes tournent comme deux tambours et le halo rouille se déplace
+    const n = allProjets.length;
+    const drum = { o: 0 };
+    const glow = $('.showcase__glow');
+    const cols = $$('.showcase__col');
+    function renderDrum() {
+      const idx = Math.max(0, Math.min(n - 1, Math.round(drum.o)));
+      if (idx !== current) showProject(idx, idx > current ? 1 : -1);
+      cols.forEach((col) => {
+        const H = col.clientHeight;
+        const R = H * 0.6;
+        $$('.showcase__card', col).forEach((card) => {
+          const step = card.offsetHeight * 1.24;
+          let d = Number(card.dataset.index) - drum.o;
+          d = ((d + n / 2) % n + n) % n - n / 2;          // boucle : les cartes reviennent de l'autre côté
+          const phi = (d * step) / R;
+          if (Math.abs(phi) > 1.5) { card.style.visibility = 'hidden'; return; }
+          card.style.visibility = 'visible';
+          card.style.transform = `translate3d(0, ${(R * Math.sin(phi)).toFixed(1)}px, ${(R * (Math.cos(phi) - 1)).toFixed(1)}px) rotateX(${(-phi).toFixed(4)}rad)`;
+          card.style.opacity = Math.max(0, Math.min(1, 1.45 - Math.abs(phi) * 0.75)).toFixed(3);
+        });
       });
-      slides.forEach((slide, i) => {
-        if (!i) return;
-        pTl.to(slide, { yPercent: 0, ease: 'none', duration: 1 }, i - 1)
-          .to($('.slide__body', slides[i - 1]), { yPercent: -10, opacity: 0.25, ease: 'none', duration: 1 }, i - 1)
-          .fromTo($('.slide__body', slide), { yPercent: 14 }, { yPercent: 0, ease: 'none', duration: 1 }, i - 1);
-      });
-      pTl.to({}, { duration: 0.3 });
+      const t = drum.o / Math.max(1, n - 1);
+      glow.style.transform = `translate(${(46 - 70 * t).toFixed(2)}vw, ${(-18 + 26 * Math.sin(t * Math.PI)).toFixed(2)}vw)`;
     }
+    const showcaseST = ScrollTrigger.create({
+      trigger: '.showcase', start: 'top top', end: () => `+=${(n - 1) * vh() * 0.8}`, pin: true, invalidateOnRefresh: true,
+      animation: gsap.to(drum, { o: n - 1, ease: 'none', onUpdate: renderDrum }),
+      scrub: 0.9,
+    });
+    renderDrum();
+    window.addEventListener('resize', renderDrum);
+    goToProject = (i) => {
+      const y = showcaseST.start + (i / Math.max(1, n - 1)) * (showcaseST.end - showcaseST.start);
+      if (lenis) lenis.scrollTo(y, { duration: 1.2 }); else window.scrollTo({ top: y, behavior: 'smooth' });
+    };
+    gsap.from(['.showcase__head', '.showcase__bar', '.showcase__frame', '.showcase__title', '.showcase__meta'], { autoAlpha: 0, y: 30, duration: 1, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: '.showcase', start: 'top 60%' } });
 
     // 9. Galerie à explorer : le titre apparaît, les affiches arrivent de loin
     const exploreTitle = SplitText.create('.explore__title', { type: 'words' }).words;
