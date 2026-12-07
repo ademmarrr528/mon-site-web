@@ -129,7 +129,7 @@
     if (e.target.closest('.showcase__frame')) openViewer(allProjets[current]);
   });
 
-  /* ---------- Outils : les logos tourbillonnent puis se rangent ---------- */
+  /* ---------- Outils : grille d'icônes ---------- */
   // Pour ajouter ou retirer un outil, modifie cette liste (ab = lettres de l'icône, bg = fond, fg = lettres)
   const outils = [
     { nom: 'Photoshop', ab: 'Ps', bg: '#001e36', fg: '#31a8ff' },
@@ -142,11 +142,7 @@
     { nom: 'Canva', ab: 'Canva', bg: 'linear-gradient(135deg, #00c4cc, #7d2ae8)', fg: '#ffffff', small: true },
   ];
   const figmaSVG = '<svg viewBox="0 0 38 57" aria-hidden="true"><path fill="#1abcfe" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z"/><path fill="#0acf83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z"/><path fill="#ff7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z"/><path fill="#f24e1e" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z"/><path fill="#a259ff" d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z"/></svg>';
-  const toolTile = (o, dup) => `<div class="tool${dup ? ' is-dup' : ''}"${dup ? ' aria-hidden="true"' : ''}><span class="tool__icon" style="background:${o.bg};color:${o.fg || '#fff'}">${o.figma ? figmaSVG : `<b${o.small ? ' class="is-small"' : ''}>${esc(o.ab)}</b>`}</span><span class="tool__name">${esc(o.nom)}</span></div>`;
-  const TOOL_COPIES = 5;   // chaque logo apparaît 5 fois dans le tourbillon, puis seul l'original reste
-  $('.tools__swirl').innerHTML = outils.map((o) => toolTile(o, false)).join('')
-    + Array.from({ length: TOOL_COPIES - 1 }, () => outils.map((o) => toolTile(o, true)).join('')).join('');
-  const toolEls = $$('.tool');
+  $('.tools__grid').innerHTML = outils.map((o) => `<li class="tool"><span class="tool__icon" style="background:${o.bg};color:${o.fg || '#fff'}">${o.figma ? figmaSVG : `<b${o.small ? ' class="is-small"' : ''}>${esc(o.ab)}</b>`}</span><span class="tool__name">${esc(o.nom)}</span></li>`).join('');
 
   /* ---------- Sélection : les affiches défilent dans le cadre ---------- */
   const reelBox = $('.reel__slides');
@@ -734,65 +730,11 @@
     gsap.from('.explore__plane', { scale: 0.8, opacity: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.explore', start: 'top 70%' } });
     gsap.from(['.explore__hint', '.explore__note'], { autoAlpha: 0, y: 14, duration: 0.8, stagger: 0.2, delay: 0.5, scrollTrigger: { trigger: '.explore', start: 'top 50%' } });
 
-    // 10. Outils : tourbillon en entonnoir qui tourne et se resserre au scroll,
-    // puis les logos se rangent en grille et leur nom apparaît
-    const tn = outils.length;
-    const golden = Math.PI * (3 - Math.sqrt(5));
-    const toolData = toolEls.map((el, k) => ({ el, k, t: ((k * 0.618034) % 1), a0: k * golden }));
-    const ease = (x) => x * x * (3 - 2 * x);
-    function renderTools(p) {
-      const W = window.innerWidth, H = window.innerHeight;
-      const mob = W < 700;
-      const size = mob ? 64 : 104;
-      const cols = mob ? 4 : 8;
-      const gapX = mob ? (W - 32) / cols : Math.min(160, (W * 0.84) / cols);
-      const gapY = mob ? 128 : 0;
-      const settle = ease(Math.min(1, Math.max(0, (p - 0.62) / 0.3)));
-      const swirl = Math.min(p / 0.85, 1);
-      for (const d of toolData) {
-        // tourbillon : rayon qui diminue, rotation qui accélère, profondeur qui avance vers nous
-        const depth = d.t;                                   // 0 = devant, 1 = au fond de l'entonnoir
-        const radius = (mob ? 0.9 : 0.62) * Math.max(W, H) * (1 - swirl * 0.82) * (0.3 + 0.7 * (1 - depth));
-        const ang = d.a0 + swirl * Math.PI * (3.2 - depth * 1.6) + depth * 1.2;
-        let x = Math.cos(ang) * radius;
-        let y = Math.sin(ang) * radius * 0.62;
-        let z = -2200 * depth * (1 - swirl * 0.7) + swirl * 300;
-        let rot = (ang * 180) / Math.PI * 0.35;
-        let scale = 1;
-        let op = Math.min(1, 0.15 + (1 - depth) * 0.9 + swirl * 0.5);
-        if (d.k < tn) {
-          // l'original va se ranger dans la grille
-          const c = d.k % cols, r = Math.floor(d.k / cols), rows = Math.ceil(tn / cols);
-          const gx = (c - (cols - 1) / 2) * gapX;
-          const gy = (r - (rows - 1) / 2) * gapY + (mob ? 20 : 10);
-          x += (gx - x) * settle; y += (gy - y) * settle; z += (0 - z) * settle; rot += (0 - rot) * settle;
-          op += (1 - op) * settle;
-        } else {
-          // les copies plongent au centre et disparaissent
-          x *= 1 - settle; y *= 1 - settle; z -= settle * 900; scale = 1 - settle * 0.6;
-          op *= 1 - settle;
-        }
-        d.el.style.width = `${size}px`; d.el.style.margin = `${-size / 2}px 0 0 ${-size / 2}px`;
-        d.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
-        d.el.style.opacity = op.toFixed(3);
-        d.el.style.visibility = op < 0.02 ? 'hidden' : 'visible';
-      }
-      $('.tools').style.setProperty('--names', settle > 0.92 ? 1 : 0);
-    }
-    const toolsST = ScrollTrigger.create({
-      trigger: '.tools', start: 'top top', end: '+=230%', pin: true, invalidateOnRefresh: true,
-    });
-    const toolsState = { p: 0 };
-    gsap.ticker.add(() => {
-      const target = toolsST.progress;
-      if (Math.abs(target - toolsState.p) < 0.0004) return;
-      toolsState.p += (target - toolsState.p) * 0.1;
-      renderTools(toolsState.p);
-    });
-    renderTools(0);
-    window.addEventListener('resize', () => renderTools(toolsState.p));
+    // 10. Outils : le titre monte, puis les icônes apparaissent une à une
     const toolsTitle = SplitText.create('.tools__title', { type: 'words' }).words;
-    gsap.fromTo(toolsTitle, { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, stagger: 0.06, ease: 'none', scrollTrigger: { trigger: '.tools', start: 'top top', end: '+=120%', scrub: 1 } });
+    gsap.from(toolsTitle, { yPercent: 50, autoAlpha: 0, duration: 1, stagger: 0.05, ease: 'expo.out', scrollTrigger: { trigger: '.tools', start: 'top 65%' } });
+    gsap.from('.tools__label', { autoAlpha: 0, y: 12, duration: 0.8, scrollTrigger: { trigger: '.tools', start: 'top 65%' } });
+    gsap.from('.tool', { y: 40, scale: 0.85, autoAlpha: 0, duration: 0.9, stagger: 0.07, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.tools__grid', start: 'top 85%' } });
 
     // 12. Pied de page (façon landonorris.com) : le titre monte, la signature s'écrit, la photo remonte,
     // les liens apparaissent un par un
