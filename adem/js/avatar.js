@@ -23,14 +23,7 @@ float poidsTete(float y){return smoothstep(-1.75,-.90,y);}`;
 const TRAITS = /* glsl */`
 float arc_(vec2 p,float w,float h){float r=(w*w+h*h)/(2.*h);return length(vec2(p.x,p.y-(h-r)))-r;}
 vec2 amande(vec3 o){vec2 e=vec2(abs(o.x)-.318,o.y),p=vec2(.998*e.x+.06*e.y,-.06*e.x+.998*e.y);return vec2(arc_(p,.198,.132),arc_(vec2(p.x,-p.y),.198,.090));}
-float bouche(vec2 p){return max((p.y+.560-.50*p.x*p.x)/sqrt(1.+p.x*p.x),(-.700+1.85*p.x*p.x-p.y)/sqrt(1.+13.7*p.x*p.x));}
-/* barbe légère : x = moustache (ouverte sous le nez), y = bouc (menton et mouche sous la lèvre) */
-vec2 barbe(vec3 o){float ax=abs(o.x),h=o.y-(-.560+.50*ax*ax)-.034,e=.098*(1.-pow(ax/.40,2.))+.006;
- float m=smoothstep(-.004,.020,h)*smoothstep(e+.016,e-.030,h)*smoothstep(.385,.27,ax)*(.55+.45*smoothstep(.0,.045,ax));
- float b=max(smoothstep(1.,.45,length(vec2(o.x/.235,(o.y+.985)/.135))),smoothstep(1.,.35,length(vec2(o.x/.066,(o.y+.825)/.075)))*.85);
- return vec2(m,b)*smoothstep(.34,.48,o.z);}
-float poil(vec3 o,vec2 k){float ax=abs(o.x),h=o.y+.560-.50*ax*ax,s=step(0.,o.x)*31.;vec2 u=k.x>k.y?vec2(ax*(1.+h*1.2)+h*(.55+1.5*ax),h*.75):vec2(o.x/(1.3+(o.y+.95)*-1.6),o.y*.62);
- return smoothstep(.34,.64,n3(vec3(u.x*128.+s,u.y*24.,o.z*9.)))*.62+smoothstep(.40,.68,n3(vec3(u.x*76.+s,u.y*17.,5.)))*.38;}`;
+float bouche(vec2 p){return max((p.y+.560-.50*p.x*p.x)/sqrt(1.+p.x*p.x),(-.700+1.85*p.x*p.x-p.y)/sqrt(1.+13.7*p.x*p.x));}`;
 const BRUIT = /* glsl */`float h3(vec3 p){p=fract(p*vec3(.1031,.103,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 vec3 bosse(vec3 n,float e,float k){vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);vec3 r1=cross(dy,n),r2=cross(n,dx);float d=dot(dx,r1);return normalize(abs(d)*n-k*sign(d)*(dFdx(e)*r1+dFdy(e)*r2));}`;
@@ -81,9 +74,8 @@ export async function creerAvatar(rendu, base = '', leger = false) {
  float bo=vO.y>-1.&&vO.y<-.2?bouche(vO.xy):1.,le=exp(-pow((bo-.022)/.026,2.))*av*(vO.y<-.635+1.1*vO.x*vO.x?1.:.55)*smoothstep(.36,.24,abs(vO.x));pe=mix(pe,vec3(.64,.165,.125),le*.62);
  float cav=smoothstep(.002,-.008,bo)*av;pe=mix(pe,mix(vec3(.060,.007,.007),vec3(.40,.060,.050),smoothstep(.055,.0,vO.y-(-.700+1.85*vO.x*vO.x))),cav);
  vec2 am=amande(vO);float hz=step(.3,vO.z)*step(abs(vO.y),.3);float ci=smoothstep(.026,.014,am.x)*smoothstep(-.016,-.004,am.x)*smoothstep(.012,-.02,am.y)*hz;pe=mix(pe,vec3(.030,.014,.011),ci*.92);
- pe=mix(pe,vec3(.55,.20,.14),smoothstep(.022,.004,am.y)*smoothstep(-.014,-.002,am.y)*smoothstep(.02,-.01,am.x)*hz*.65);pe*=1.-.20*smoothstep(.022,.0,abs(am.x-.060))*smoothstep(.0,.08,vO.y)*smoothstep(.10,-.02,am.y)*av;
- vec2 bb=barbe(vO);float pl=max(bb.x,bb.y),po=pl>.01?poil(vO,bb):0.;pe=mix(pe,vec3(.052,.026,.018),pl*(.21+.48*po)*smoothstep(-.004,.012,bo));diffuseColor.rgb=pe;`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.36,le),.72,pl);')
+ pe=mix(pe,vec3(.55,.20,.14),smoothstep(.022,.004,am.y)*smoothstep(-.014,-.002,am.y)*smoothstep(.02,-.01,am.x)*hz*.65);pe*=1.-.20*smoothstep(.022,.0,abs(am.x-.060))*smoothstep(.0,.08,vO.y)*smoothstep(.10,-.02,am.y)*av;diffuseColor.rgb=pe;`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.36,le);')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=bosse(normal,n3(vO*80.)*.5,.0006);')
       .replace('#include <aomap_fragment>', `float ao=vC.a;vec3 aoc=mix(vec3(.50,.17,.11)*.8,vec3(1.),smoothstep(0.,.92,ao));reflectedLight.indirectDiffuse*=aoc;reflectedLight.directDiffuse*=mix(vec3(1.),aoc,.4);reflectedLight.indirectSpecular*=ao*ao;reflectedLight.directSpecular*=ao;
  float nl=dot(normal,normalize((viewMatrix*vec4(uCle,0.)).xyz));reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(.42,.15,.09)*exp(-pow((nl+.02)/.42,2.))*uCleC*ao*(1.-cav);reflectedLight.directDiffuse*=1.-cav*.55;reflectedLight.directSpecular*=1.-cav;reflectedLight.indirectSpecular*=1.-cav;
@@ -110,7 +102,7 @@ export async function creerAvatar(rendu, base = '', leger = false) {
   const [ox, oy, oz] = man.oeil, ro = man.ro, yeux = [], hauts = [], bas = [], vLoc = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;varying vec3 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=normalize(position);vP=normalize(mat3(modelMatrix)*position);'); };
   const mOeil = ajoute(new T.MeshPhysicalMaterial({ roughness: .25, envMapIntensity: .30 }), vLoc, (s) => {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO,vP;\n' + BRUIT).replace('#include <color_fragment>', `float a=acos(clamp(vO.z,-1.,1.)),th=atan(vO.y,vO.x);vec3 bl=mix(vec3(.93,.92,.90),vec3(.80,.62,.56),smoothstep(.70,1.15,a));
- float fi=n3(vec3(cos(th)*7.,sin(th)*7.,a*3.));vec3 ir=mix(vec3(.055,.018,.006),vec3(.235,.092,.024),smoothstep(.20,.44,a)*(.55+.45*fi));ir+=vec3(.24,.105,.022)*smoothstep(.25,-.9,vO.y/max(.001,sin(a)))*smoothstep(.20,.34,a);ir=mix(ir,vec3(.045,.016,.007),smoothstep(.425,.495,a));
+ float fi=n3(vec3(cos(th)*7.,sin(th)*7.,a*3.));vec3 ir=mix(vec3(.030,.010,.004),vec3(.120,.044,.013),smoothstep(.20,.44,a)*(.55+.45*fi));ir+=vec3(.125,.050,.012)*smoothstep(.25,-.9,vO.y/max(.001,sin(a)))*smoothstep(.20,.34,a);ir=mix(ir,vec3(.024,.009,.005),smoothstep(.425,.495,a));
  vec3 oc=mix(ir,bl,smoothstep(.492,.520,a));oc=mix(vec3(.004,.003,.003),oc,smoothstep(.235,.262,a));diffuseColor.rgb=oc;`)
       .replace('#include <aomap_fragment>', `float omb=mix(1.12,.50,smoothstep(.22,.58,vP.y))*mix(1.,.72,smoothstep(.45,.9,abs(vP.x)));reflectedLight.indirectDiffuse*=omb;reflectedLight.directDiffuse*=omb;reflectedLight.indirectSpecular*=omb*omb;
  float e1=smoothstep(.125,.095,length(vP.xy-vec2(.17,.21))),e2=smoothstep(.070,.040,length(vP.xy-vec2(-.17,-.19)));reflectedLight.directSpecular+=vec3(2.2)*e1*step(0.,vP.z)+vec3(.45)*e2*step(0.,vP.z);`); });

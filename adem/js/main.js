@@ -7,7 +7,8 @@ import * as T from 'three';
 import { LETTRES } from './logo.js';
 import { U, GLSL, bruitFractal, objectif } from './decor.js';
 import { creerAvatar, studio } from './avatar.js';
-import { creerPanneau, RATIO } from './panneau.js';
+import { creerCarte } from './carte.js';
+import { creerNuee } from './nuee.js';
 import { creerGalerie } from './galerie.js';
 import { jouerIntro } from './intro.js';
 import { vent } from './vent.js';
@@ -20,19 +21,18 @@ const RACINE = document.documentElement.dataset.racine ?? '../', chemin = (p) =>
 history.scrollRestoration = 'manual';
 
 /* ---------- 1. Contenus tirés de js/projets.js ----------
-   P : tous les projets, les vrais d'abord   V : les vedettes, présentées une par une sur le panneau, en trois vues chacune */
+   P : tous les projets, les couvertures en hauteur d'abord   V : les vedettes, présentées une par une sur la carte, en trois vues chacune */
 const deux = (n) => String(n).padStart(2, '0'), sur = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const P = [...window.PROJETS].sort((a, b) => !!b.reel - !!a.reel), NR = P.filter((p) => p.reel).length, NF = P.length - NR, V = P.filter((p) => p.vedette?.length), NV = V.length, NQ = NV * 3, DEB = .35, PAS = .68;
-const VUES = V.flatMap((p) => [0, 1, 2].map((k) => { const [i, l] = p.vedette[k % p.vedette.length]; return { url: chemin(p.galerie[i].image), l, zoom: p.zoom || 1 }; }));
+const P = [...window.PROJETS].sort((a, b) => !!b.haut - !!a.haut), V = P.filter((p) => p.vedette?.length), NV = V.length, NQ = NV * 3, DEB = .35, PAS = .68;
+const vuesDe = (p, liste, zoom) => [0, 1, 2].map((k) => { const [i, l, x, y] = liste[k % liste.length]; return { url: chemin(i === 'image' ? p.image : p.galerie[i].image), l, x, y, zoom, c: p.couleur }; });
+const VUES_PC = V.flatMap((p) => vuesDe(p, p.vedette, p.zoom || 1)), VUES_TEL = V.flatMap((p) => vuesDe(p, p.tel || [['image', p.titre], ...p.vedette], 1)); let VUES = VUES_PC;
 const lum = (h) => { const c = new T.Color(h); return .2126 * c.r + .7152 * c.g + .0722 * c.b; }, contraste = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
 P.forEach((p) => { p.e = contraste(p.couleur, p.encre) >= 4.5 ? p.encre : contraste(p.couleur, '#ffffff') > contraste(p.couleur, '#0b0b0c') ? '#ffffff' : '#0b0b0c'; });
-const infos = (p) => sur([p.reel ? (p.client === p.titre ? '' : p.client) : 'Projet fictif', p.type, p.annee].filter(Boolean).join(' · ')), debut = (t) => (t.match(/.*?[.!?](?=\s[A-ZÀ-Ý«]|$)/gs) || [t]).slice(0, 2).join('');
+const infos = (p) => sur(`${p.type} · ${p.annee}`), debut = (t) => (t.match(/.*?[.!?](?=\s[A-ZÀ-Ý«]|$)/gs) || [t]).slice(0, 2).join('');
 $('#projets').style.height = (DEB + (NQ - 1) * PAS + 1.35) * 100 + 'vh';
 $('#fiches').innerHTML = V.map((p) => `<article class="pj${p.titre.length > 18 ? ' long' : ''}" style="--c:${p.couleur};--e:${p.e}"><p class="kick">${infos(p)}</p><h2>${sur(p.titre)}</h2><p>${sur(debut(p.description))}</p><button class="btn" type="button" data-ouvre="${P.indexOf(p)}">Voir le projet</button></article>`).join('');
-const groupe = (t, n, s) => `<li class="groupe"><h3>${t} <sup>${n}</sup></h3><p>${s}</p></li>`;
-$('#lignes').innerHTML = P.map((p, i) => (i === 0 && NR ? groupe('Mes projets', NR, 'Clients, stage, école et projets personnels.') : i === NR ? groupe('Projets fictifs', NF, "Clients inventés, pour m'entraîner.") : '') + `<li><button type="button" data-ouvre="${i}" style="--c:${p.couleur};--e:${p.e}"><small>${deux(i + 1)}</small><b>${sur(p.titre)}</b><small>${sur(p.reel ? p.client : 'Projet fictif')}</small><small>${sur(p.type)}</small><small>${p.annee}</small></button></li>`).join('');
-$('#apercu').innerHTML = P.map((p) => `<img data-src="${chemin(p.image)}" alt=""${p.reel ? '' : ' class="large"'}>`).join(''); $('#tot').textContent = deux(NV); $('#nl').textContent = P.length; $('#reste').textContent = P.length - NV; $('#nv').textContent = NR; $('#nf').textContent = NF;
-$('#mots').innerHTML = $('#mots').textContent.trim().split(' ').map((m) => `<span${/transformer|idée|image/.test(m) ? ' class="v"' : ''}>${m}</span>`).join(' ');
+$('#lignes').innerHTML = P.map((p, i) => `<li><button type="button" data-ouvre="${i}" style="--c:${p.couleur};--e:${p.e}"><small>${deux(i + 1)}</small><b>${sur(p.titre)}</b><small>${sur(p.type)}</small><small>${p.annee}</small></button></li>`).join('');
+$('#apercu').innerHTML = P.map((p) => `<img data-src="${chemin(p.image)}" alt=""${p.haut ? '' : ' class="large"'}>`).join(''); $('#tot').textContent = deux(NV); $('#nl').textContent = P.length; $('#reste').textContent = P.length - NV; $('#nv').textContent = P.length;
 { const m = ['Affiches', 'Bannières', 'Édition', 'Identité', 'Motion', 'Print', 'Web']; $('#b1').textContent = (m.join(' · ') + ' · ').repeat(4); $('#b2').textContent = ([...m].reverse().join(' · ') + ' · ').repeat(4); }
 $('#reseaux').innerHTML = Object.entries(CONTACT).filter(([k, v]) => v && k !== 'email').map(([k, v]) => `<a href="${sur(v)}" rel="noopener" target="_blank">${k[0].toUpperCase() + k.slice(1)}</a>`).join('');
 
@@ -52,7 +52,8 @@ calque(fond, 0, `uniform sampler2D t0,t1,t2;uniform vec2 uPar;uniform float uDef
 vec2 cadre(vec2 p){float a=uR.x/uR.y,b=1.7778;p=(p-.5)*(a>b?vec2(1.,b/a):vec2(a/b,1.))*.93+.5+uPar*.012;p.y+=uDef*.03;return p;}
 void main(){vec4 r=regne(v);vec2 p=cadre(v);vec3 c=vec3(0.);if(r.x>.002)c+=texture2D(t0,p).rgb*r.x;if(r.y>.002)c+=texture2D(t1,p).rgb*r.y;if(r.z>.002)c+=texture2D(t2,p).rgb*r.z;
  c*=1.-uSombre;float g=bruit(v*vec2(1.1,.8)+vec2(uTemps*.008,uTemps*.002))*.6+bruit(v*vec2(2.3,1.7)-vec2(uTemps*.013,0.))*.4,f=smoothstep(.62,.05,v.y+(g-.5)*.5);${BRUME}
- c=mix(c,fc*(.55+.75*g),f*.55*(1.-uSombre*.45));c=teinter(c,v);c+=r.w*vec3(1.,.62,.36)*(.6+1.5*bruit(v*7.+uTemps*.05));c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.012;gl_FragColor=vec4(c,1.);}`, { t0: { value: tex('fond-0') }, t1: { value: tex('fond-1') }, t2: { value: tex('fond-2') }, uPar, uDef });
+ c=mix(c,fc*(.55+.75*g),f*.55*(1.-uSombre*.45));c=mix(c,vec3(.88,.925,.915)*(1.-uSombre),r.z*smoothstep(.74,1.,v.y)*.62); /* ciel voilé sous le menu */
+ c=teinter(c,v);c+=r.w*vec3(1.,.62,.36)*(.6+1.5*bruit(v*7.+uTemps*.05));c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.012;gl_FragColor=vec4(c,1.);}`, { t0: { value: tex('fond-2') }, t1: { value: tex('fond-1') }, t2: { value: tex('fond-2') }, uPar, uDef });
 const VS = 'varying vec2 v;uniform vec4 uP,uUV;uniform float uRo;uniform vec2 uR;void main(){v=uUV.xy+uv*uUV.zw;vec2 p=position.xy*uP.zw;float c=cos(uRo),s=sin(uRo);p=vec2(c*p.x-s*p.y,s*p.x+c*p.y);gl_Position=vec4(uP.xy+p*vec2(uR.y/uR.x,1.),0.,1.);}';
 const FS = 'uniform sampler2D tI;uniform vec4 uT;uniform float uTh;void main(){vec2 q=gl_FragCoord.xy/uR;vec4 r=regne(q);vec4 c=texture2D(tI,v);float w=uTh<-.5?1.:dot(un3(uTh),r.xyz);c.rgb=teinter(c.rgb*uT.y,q);c.rgb+=r.w*vec3(1.,.5,.25)*.8;c.a*=w*uT.a;if(c.a<.004)discard;gl_FragColor=c;}';
 const sprite = (sc, ordre, t, th, w, h, uv = [0, 0, 1, 1]) => { const u = { tI: { value: t }, uP: { value: new T.Vector4(0, 0, w, h) }, uUV: { value: new T.Vector4(...uv) }, uRo: { value: 0 }, uT: { value: new T.Vector4(0, 1, 0, 1) }, uTh: { value: th } }; return { m: calque(sc, ordre, FS, u, VS), u, w, h }; };
@@ -62,10 +63,9 @@ const mob = () => AS < .85, largeurLogo = () => (mob() ? .92 * AS : Math.min(.70
 calque(fond, 3, `void main(){vec4 r=regne(v);float g=bruit(v*vec2(.9,1.)+vec2(-uTemps*.012,.3))*.65+bruit(v*vec2(2.6,2.)+vec2(uTemps*.02,.1))*.35,f=smoothstep(.55,.0,v.y+(g-.5)*.55);${BRUME}gl_FragColor=vec4(teinter(fc*(.7+.5*g),v),f*.5*(1.-uSombre*.6));}`, {});
 /* brume devant le personnage : elle avale le bas du hoodie */
 const voile = calque(devant, 3, `uniform float uV,uHt;void main(){vec4 r=regne(v);float g=bruit(v*vec2(1.2,1.)+vec2(uTemps*.016,.6))*.6+bruit(v*vec2(2.9,2.1)-vec2(uTemps*.024,.1))*.4,f=smoothstep(uHt,-.04,v.y+(g-.5)*.34);${BRUME}gl_FragColor=vec4(teinter(fc*(.62+.6*g),v),f*uV);}`, { uV: { value: .8 }, uHt: { value: .27 } });
-const avant = [0, 1, 2].map((t) => sprite(devant, 4, tex('avant-' + t), t, 1, 1));
-const FLOT = [['roche-1', 0, -.84, .42, .17, .8, .3, .10], ['roche-3', 0, -.40, .78, .11, .3, .25, -.12], ['roche-4', 0, .42, .74, .085, .35, .8, .2], ['roche-1', 0, .86, .50, .15, .7, 2.2, -.1], ['roche-3', 0, -.68, -.16, .16, 1, -.75, .05, 1], ['roche-4', 0, .70, -.24, .10, .7, 0, .16, 1], ['roche-2', 0, .93, -.02, .12, .95, .9, -.08, 1],
-  ['fleur-1', 1, -.62, .60, .085, .6, 0, .12], ['rose-4', 1, -.30, .74, .10, .5, .4, .08], ['fleur-1', 1, .86, .30, .11, .8, 1, -.1], ['rose-4', 1, .60, .66, .085, .4, 2, .1], ['fleur-2', 1, -.84, -.42, .075, .9, 2, .14, 1], ['fleur-1', 1, .88, -.52, .10, 1, 0, -.12, 1],
-  ['mousse-1', 2, -.62, .30, .10, .5, .2, .05], ['mousse-4', 2, .30, .80, .08, .35, 1, .1], ['mousse-1', 2, .90, .10, .11, .7, 2, -.06], ['mousse-4', 2, -.9, -.32, .10, .95, .5, .07, 1]].map(([n, t, x, y, s, p, a, v, dv]) => ({ dv, ...sprite(dv ? devant : fond, dv ? 5 : 2, tex(n), t, s, s), x, y, p, a, v, s }));
+const avant = [1, 2].map((t) => sprite(devant, 4, tex('avant-' + t), t, 1, 1));
+const FLOT = [['fleur-1', 1, -.62, .60, .085, .6, 0, .12], ['rose-4', 1, -.30, .74, .10, .5, .4, .08], ['fleur-1', 1, .86, .30, .11, .8, 1, -.1], ['rose-4', 1, .60, .66, .085, .4, 2, .1], ['fleur-2', 1, -.84, -.42, .075, .9, 2, .14, 1], ['fleur-1', 1, .88, -.52, .10, 1, 0, -.12, 1],
+  ['mousse-1', 2, -.62, .46, .10, .5, .2, .05], ['mousse-4', 2, .30, .80, .08, .35, 1, .1], ['mousse-1', 2, .90, .10, .11, .7, 2, -.06], ['mousse-4', 2, -.9, -.32, .10, .95, .5, .07, 1], ['mousse-4', 2, -.88, .70, .15, .8, 2.4, -.05], ['mousse-1', 2, .74, .66, .07, .3, 1.2, .12], ['mousse-1', 2, .72, -.40, .085, 1, 3, -.1, 1]].map(([n, t, x, y, s, p, a, v, dv]) => ({ dv, ...sprite(dv ? devant : fond, dv ? 5 : 2, tex(n), t, s, s), x, y, p, a, v, s }));
 let gr = 9; const R = () => { gr = (gr * 16807) % 2147483647; return gr / 2147483647; };
 const petales = Array.from({ length: leger ? 14 : 30 }, (_, i) => { const s = .008 + R() * .020; return { ...sprite(i % 3 ? devant : fond, i % 3 ? 6 : 2, tex('petale'), 1, s, s), x: R() * 2.6 - 1.3, y: R() * 2.6 - 1.3, p: .3 + s * 28, k: R() * 6, vx: .02 + R() * .05, vy: .03 + R() * .06, s }; });
 
@@ -74,11 +74,13 @@ prod.environment = studio(rendu); let A = null; const etui = new T.Group(); prod
 const charge = creerAvatar(rendu, '', leger).then((a) => { A = a; etui.add(a.g); a.colle.fill(0); PATCH = Object.fromEntries(a.stickers.map((s, i) => [s.nom, { ...s, i, v: 0, k: 0 }])); taille(); rendu.compile(prod, cam); }); let PATCH = null;
 charge.then(() => images).then(() => prets());
 
-/* le panneau des vedettes, puis la galerie dans l'œil */
-const pan = creerPanneau(VUES, leger), gal = creerGalerie(P, chemin, cam.position.z), SZ = 1.4, KZ = (cam.position.z + SZ) / cam.position.z; pan.g.visible = false; prod.add(pan.g);
+/* la nuée de la présentation, la carte des vedettes, puis la galerie dans l'œil */
+const nuee = creerNuee(P.map((p, i) => ({ p, i })).filter((o) => o.p.haut).sort((a, b) => !!b.p.vedette - !!a.p.vedette).slice(0, leger ? 7 : 8), chemin); prod.add(nuee.g);
+const pan = creerCarte(leger), gal = creerGalerie(P, chemin, cam.position.z), SZ = 1.4, KZ = (cam.position.z + SZ) / cam.position.z; pan.g.visible = false; prod.add(pan.g);
 
-/* mondes : 0 accueil, 1 parcours, puis un par vedette, puis la vallée verte du clin d'œil et le contact */
-const MONDES = [{ t: 0, cont: '#a9c6ff', cle: '#fff0de' }, { t: 1, cont: '#ff9fb8', cle: '#ffe6da' }, ...V.map((p) => { const c = new T.Color(p.couleur), h = {}; c.getHSL(h); const v = new T.Color().setHSL(h.h, Math.min(1, h.s * 1.05), borne(h.l, .30, .62)); return { t: 0, c: v, cont: '#' + v.clone().lerp(new T.Color('#fff'), .25).getHexString(), cle: '#fff3e6' }; }), { t: 2, cont: '#dcefc6', cle: '#fffaf0' }, { t: 0, cont: '#a9c6ff', cle: '#fff0de' }];
+/* mondes : 0 accueil, 1 parcours, puis un par vedette, puis le clin d'œil et le contact. jour : décor clair, le texte passe en noir */
+const VALLEE = () => ({ t: 2, cont: '#dcefc6', cle: '#fffaf0', jour: true });
+const MONDES = [VALLEE(), { t: 1, cont: '#ff9fb8', cle: '#ffe6da' }, ...V.map((p) => { const c = new T.Color(p.couleur), h = {}; c.getHSL(h); const v = new T.Color().setHSL(h.h, Math.min(1, h.s * 1.05), borne(h.l, .30, h.s < .3 ? .33 : .46)); return { t: 2, c: v, cont: '#' + v.clone().lerp(new T.Color('#fff'), .25).getHexString(), cle: '#fff3e6' }; }), VALLEE(), VALLEE()];
 const M_PLUS = NV + 2, M_FIN = NV + 3; MONDES.forEach((m) => { m.cont = new T.Color(m.cont); m.cle = new T.Color(m.cle); });
 
 /* ---------- 3. Parcours ----------
@@ -86,31 +88,32 @@ const M_PLUS = NV + 2, M_FIN = NV + 3; MONDES.forEach((m) => { m.cont = new T.Co
    x,y : place à l'écran (-1..1)   h : taille (part d'écran par unité)   fx,fy,fz : le point du corps placé en x,y
    ry,rx : rotations   sui : part du regard suivie   lx,ly : regard imposé   sr : sourire   sc : sourcils
    mo : monde   so : assombrir   la,ec : lettres   ro,av,vo : rochers, premier plan, brume   fl : flou
-   pa,vu : panneau (0 caché, 1 en place) et vue affichée   oe : 1 = la pupille est calée en x,y (pour plonger dedans) */
-const PUPILLE = .061; let pistes = {}, haut = {}; const SECTIONS = ['top', 'definition', 'parcours', 'projets', 'plus', 'galerie', 'contact'];
+   ca : la nuée de projets (0 rangée, 1 en orbite)   pa,vu : carte (0 cachée, 1 en place) et vue affichée   oe : 1 = la pupille est calée en x,y (pour plonger dedans) */
+const PUPILLE = .061; let pistes = {}, haut = {}; const SECTIONS = ['top', 'bonjour', 'parcours', 'projets', 'plus', 'galerie', 'contact'];
 function parcours() {
   const m = mob(), d = (a, b) => (m ? b : a), c = (n) => (PATCH ? PATCH[n].c : [0, -2.6, .7]), ph = $('.phrase').getBoundingClientRect().top + scrollY;
   const patch = (n, h, x, y, ry) => { const p = c(n); return { fx: p[0], fy: p[1], fz: p[2], h, x, y, ry, rx: .02 }; }, tete = { fx: 0, fy: -.15, fz: 0 };
   /* taille à laquelle la pupille remplit l'écran ; place de l'œil pour que le visage soit centré en 0 */
   const hP = 1.08 * Math.hypot(W, H) / 2 / (PUPILLE * H), oeil = { fx: -.318, fy: 0, fz: .72 }, ox = (h) => -.636 * h / AS;
   const E = [
-    ['top', 0, { x: 0, y: d(.12, -.02), h: d(.205, .135), ...tete, ry: 0, rx: 0, sui: 1, lx: 0, ly: 0, sr: .85, sc: 0, mo: 0, so: 0, la: 1, ec: 0, ro: 1, av: 1, vo: .7, fl: 0, pa: 0, vu: 0, oe: 0 }],
-    ['top', .55, { ec: .25, h: d(.23, .15) }], ['top', 1.15, { la: 0, ec: 1.1, av: 0, sr: .5, ry: .5 }],
-    ['definition', 0, { x: d(.44, .1), y: d(.10, .40), h: d(.255, .155), ry: d(-.42, -.2), lx: d(-.55, -.1), ly: d(0, .5), so: .35, ro: .6, sr: .25 }], ['definition', 1.4, { ry: d(-.28, .1), h: d(.275, .16), sr: .95, sc: .6 }],
-    ['parcours', -.35, { x: d(.42, 0), y: .1, h: d(.27, .18), so: d(.40, .55), ro: 0, sr: .5, sc: 0, lx: 0, ly: .3, mo: 0, sui: .3 }],
+    ['top', 0, { x: 0, y: d(.12, -.02), h: d(.205, .135), ...tete, ry: 0, rx: 0, sui: 1, lx: 0, ly: 0, sr: .85, sc: 0, mo: 0, so: 0, la: 1, ec: 0, ro: 1, av: 1, vo: d(.7, 1), fl: 0, ca: 0, pa: 0, vu: 0, oe: 0 }],
+    ['top', .55, { ec: .25, h: d(.23, .15) }], ['top', 1.1, { la: 0, ec: 1.1, av: 0, sr: .7 }],
+    ['bonjour', -.05, { x: d(-.44, 0), y: d(-.02, -.36), h: d(.285, .17), ry: d(.14, 0), lx: d(.15, 0), sui: .6, sr: .95, sc: .5, so: 0, vo: .6 }], ['bonjour', .95, { h: d(.295, .175), sc: .2 }],
+    ['bonjour', 1.55, { x: 0, y: d(-.24, -.38), h: d(.185, .118), ry: 0, lx: 0, sr: 1, sc: .7, ca: 1 }], ['bonjour', 2.75, { ca: 1, sr: .8, sc: .3 }],
+    ['parcours', -.35, { ca: 0, x: d(.42, 0), y: .1, h: d(.27, .18), so: d(.40, .55), ro: 0, sr: .5, sc: 0, lx: 0, ly: .3, mo: 0, sui: .3 }],
     ['parcours', .25, { mo: 1, ...patch('bac', d(.80, .50), d(.36, .05), d(.02, .38), .42), fl: 1, vo: d(0, 1) }], ['parcours', .85, { ry: .20, h: d(.86, .54) }],
     ['parcours', 1.40, { ...patch('mmi', d(.72, .44), d(.38, 0), d(.0, .38), -.08) }], ['parcours', 2.0, { ry: .14, h: d(.77, .47) }],
     ['parcours', 2.55, { ...patch('paris', d(.80, .50), d(.36, 0), d(.0, .38), -.55) }], ['parcours', 3.15, { ry: -.30, h: d(.86, .54) }],
     ['parcours', 3.70, { fx: 0, fy: -2.85, fz: .7, h: d(.36, .27), x: d(.44, 0), y: d(-.10, .30), ry: .30, fl: .5, vo: d(.7, 1) }], ['parcours', 4.30, { ry: -.22 }],
     ['parcours', 4.80, { ...tete, x: d(.42, 0), y: d(.12, .42), h: d(.30, .20), ry: -.10, rx: 0, sr: 1, sc: 1, sui: .8, ly: 0, fl: 0, vo: .5 }], ['parcours', 5.4, { ry: .05 }],
     ['phrase', -.1, { x: d(.54, 0), y: d(-.44, -.62), h: d(.27, .17), sr: .7, sc: 0, so: .25, ro: .8, vo: d(.8, .3) }], ['phrase', .6, { y: d(-.22, -.46), ry: -.25, sui: 1 }],
-    ['projets', -.25, { mo: 1, pa: 0 }], ['projets', .2, { mo: 2, ...tete, x: d(.67, 0), y: d(-.70, -.20), h: d(.100, .090), ry: d(-.18, 0), rx: 0, pa: 1, so: .36, ro: .5, vo: d(.22, .5), sui: .5, lx: d(-.1, 0), ly: 0, sr: .8, sc: 0 }],
-    ['projets', DEB, { vu: 0 }], ['projets', DEB + (NQ - 1) * PAS, { vu: NQ - 1, mo: NV + 1 }], ['plus', -.95, { mo: NV + 1, pa: 1 }],
-    ['plus', -.1, { pa: 0, mo: M_PLUS, oe: 1, ...oeil, h: d(.30, .17), x: d(.44, 0) + ox(d(.30, .17)), y: d(.02, -.34), ry: d(-.12, 0), so: 0, ro: 1, vo: .6, sui: .55, lx: 0, sr: .9, sc: .3 }],
+    ['projets', -.25, { mo: 1, pa: 0 }], ['projets', .2, { mo: 2, ...tete, x: d(.70, .60), y: d(-.72, -.67), h: d(.098, .082), ry: d(-.18, -.12), rx: 0, pa: 1, so: .36, ro: .5, vo: d(.22, .35), sui: .5, lx: -.1, ly: 0, sr: .8, sc: 0 }],
+    ['projets', DEB, { vu: 0 }], ['projets', DEB + (NQ - 1) * PAS, { vu: NQ - 1, mo: NV + 1 }], ['plus', -.80, { mo: NV + 1, pa: 1 }],
+    ['plus', -.1, { pa: 0, mo: M_PLUS, oe: 1, ...oeil, h: d(.30, .17), x: d(.44, 0) + ox(d(.30, .17)), y: d(.02, -.40), ry: d(-.12, 0), so: 0, ro: 1, vo: .6, sui: .55, lx: 0, sr: .9, sc: .3 }],
     ['plus', .95, { h: d(.31, .175) }], ['plus', 1.2, { sui: 0, sr: 1 }], ['plus', 2.35, { x: 0, y: 0, h: hP, ry: 0, vo: 0, ro: 0, sc: .1 }],
     ['galerie', 1, { mo: M_PLUS }], ['galerie', 1.01, { mo: M_FIN, la: 1, ec: .5 }], ['galerie', 2.35, { h: hP, x: 0, y: 0, vo: 0, ro: 0 }],
     ['contact', -.05, { h: d(.30, .17), x: ox(d(.30, .17)), y: d(.0, .06), ro: 1, vo: .5, sr: .9, sc: .3, sui: .4 }],
-    ['contact', .4, { oe: 0, ...tete, x: 0, y: d(-.02, -.02), h: d(.19, .125), la: 1, ec: .5, av: 1, vo: .7, sr: .8, sui: 1 }], ['contact', 1.3, { y: d(.08, -.02), ec: 0, h: d(.205, .135), sr: 1, sc: .5 }],
+    ['contact', .4, { oe: 0, ...tete, x: 0, y: d(-.02, -.02), h: d(.19, .125), la: 1, ec: .5, av: 1, vo: d(.7, 1), sr: .8, sui: 1 }], ['contact', 1.3, { y: d(.08, .06), ec: 0, h: d(.205, .135), sr: 1, sc: .5 }],
   ];
   haut = { phrase: ph }; for (const id of SECTIONS) haut[id] = document.getElementById(id).getBoundingClientRect().top + scrollY;
   pistes = {}; const v0 = {}; for (const [id, f, v] of E) { Object.assign(v0, v); const y = haut[id] + f * H; for (const k in v0) (pistes[k] ||= []).push([y, v0[k]]); }
@@ -120,15 +123,17 @@ const LIN = { vu: 1 }; let y = 0, vy = 0, der = 0;
 const lire = (k) => { const p = pistes[k]; if (y <= p[0][0]) return p[0][1]; for (let i = 1; i < p.length; i++) if (y < p[i][0]) { const a = p[i - 1], b = p[i], t = (y - a[0]) / (b[0] - a[0]); return k === 'h' ? Math.exp(mix(Math.log(a[1]), Math.log(b[1]), doux(t))) : mix(a[1], b[1], LIN[k] ? t : doux(t)); } return p[p.length - 1][1]; };
 function taille() {
   W = innerWidth; H = cv.clientHeight || innerHeight; AS = W / H; rendu.setPixelRatio(DPR); rendu.setSize(W, H, false); cam.aspect = AS; cam.updateProjectionMatrix(); U.uR.value.set(W * DPR, H * DPR); cible?.dispose(); cible = null; parcours(); gal.ranger(AS);
-  // place du panneau : à droite sur grand écran, en haut sur téléphone ; la légende se cale dessous
-  const m = mob(), hp = m ? Math.min(3.7, .93 * AS * 10 / RATIO) : Math.min(6.1, .545 * AS * 10 / RATIO), lp = hp * RATIO; PL = { x: m ? 0 : AS * 5 * .93 - lp / 2, y: 5 - (m ? .95 : 1.1) - hp / 2, s: hp / 2 }; const px = H / 10, st = $('#projets').style;
-  st.setProperty('--pg', W / 2 + (PL.x - lp / 2) * px + 'px'); st.setProperty('--pb', H / 2 - (PL.y - hp / 2) * px + 'px'); st.setProperty('--pl', lp * px + 'px'); st.setProperty('--ph', H / 2 - (PL.y + hp / 2) * px + 'px');
+  // place de la carte : à droite sur grand écran, en haut et en hauteur sur téléphone ; la légende se cale dessous
+  const m = mob(), px = H / 10, hu = $('#projets .colle').clientHeight || H, mg = parseFloat(getComputedStyle($('#projets')).paddingLeft), st = $('#projets').style;
+  let l, h, cx, haut0; if (m) { l = W - mg * 2; h = Math.min(l * 1.3, hu * .56); haut0 = Math.max(58, hu * .085); cx = W / 2; } else { l = Math.min(.525 * W, .64 * hu * 1.5, W - mg * 3 - 320); h = l / 1.5; haut0 = (hu - h) * .42; cx = W - mg - l / 2; }
+  VUES = l / h < 1.1 ? VUES_TEL : VUES_PC; leg.n = -1; PL = { x: (cx - W / 2) / px, y: (H / 2 - haut0 - h / 2) / px }; pan.taille(l / px * KZ, h / px * KZ);
+  st.setProperty('--pg', cx - l / 2 + 'px'); st.setProperty('--pb', haut0 + h + 'px'); st.setProperty('--pl', l + 'px');
   voile.material.uniforms.uHt.value = mob() ? .46 : .27; const lw = Math.max(1, AS / 1.05); avant.forEach((a) => { a.w = lw; a.h = lw * .35; });
 }
 
 /* ---------- 4. Boucle ---------- */
-let PL = { x: 0, y: 0, s: 3 }, entree = 0, lettresVues = false, ouvert = false, couvert = false, survole = false, rayonP = 0, plein = false, clinT = 9, clinP = 0; const v3 = new T.Vector3(), rayon = new T.Raycaster(), v2 = new T.Vector2();
-const jauge = $('.jauge i'), nav = $('.nav'), mots = $$('#mots span'), etapes = $$('#pas li'), crans = $$('#crans li'), fiches = $$('.pj'), num = $('#num'), barre = $('.proj__n i'), vueE = $('#vue'), leg = $('#leg'), pips = $$('.proj__p i'), plusT = $('#plus-t'), galT = $('#gal-t'), finT = $('#contact .colle'), etiq = $('#etiq'), eclat = $('#eclat'), b1 = $('#b1'), b2 = $('#b2'), ap = $('#apercu'), vues = [...ap.children];
+let PL = { x: 0, y: 0 }, entree = 0, lettresVues = false, ouvert = false, couvert = false, survole = false, rayonP = 0, plein = false, clinT = 9, clinP = 0; const v3 = new T.Vector3(), rayon = new T.Raycaster(), v2 = new T.Vector2();
+const jauge = $('.jauge i'), nav = $('.nav'), temps = $$('.bonj__t'), heroBas = $('.hero__bas'), couleurBarre = $('meta[name=theme-color]'), etapes = $$('#pas li'), crans = $$('#crans li'), fiches = $$('.pj'), boiteF = $('#fiches'), num = $('#num'), barre = $('.proj__n i'), vueE = $('#vue'), leg = $('#leg'), pips = $$('.proj__p i'), plusT = $('#plus-t'), galT = $('#gal-t'), finT = $('#contact .colle'), etiq = $('#etiq'), eclat = $('#eclat'), b1 = $('#b1'), b2 = $('#b2'), ap = $('#apercu'), vues = [...ap.children];
 const classe = (l, i) => l.forEach((e, k) => { e.classList.toggle('on', k === i); e.classList.toggle('suit', k > i); });
 const palier = (p) => { const i = Math.floor(p), f = p - i; return i + pas(.28, .80, f); };
 /* attitude du personnage devant chaque vedette */
@@ -137,11 +142,11 @@ const clin = () => { clinT = 0; };
 
 function image(t, dt) {
   y = lenis ? lenis.animatedScroll : scrollY; vy = mix(vy, (y - der) / Math.max(dt, .001) / H, .15); der = y; if (!A) return;
-  const a = 1 - Math.exp(-dt * 5), L = lire; souris.x += (souris.tx - souris.x) * a; souris.y += (souris.ty - souris.y) * a; U.uTemps.value = t; uPar.value.set(souris.x, souris.y); uDef.value = Math.sin(t * .1) * .1;
-  // vue affichée par le panneau ; entre deux projets (saut), le monde brûle et change de couleur
+  const a = 1 - Math.exp(-dt * 5), L = lire, jour0 = .06 + .94 * doux(borne(entree * 1.25)), so = 1 - (1 - L('so')) * jour0; souris.x += (souris.tx - souris.x) * a; souris.y += (souris.ty - souris.y) * a; U.uTemps.value = t; uPar.value.set(souris.x, souris.y); uDef.value = Math.sin(t * .1) * .1;
+  // vue affichée par la carte ; entre deux projets (saut), le monde brûle et change de couleur
   const pa = L('pa'), q = palier(borne(L('vu'), 0, NQ - 1)), iv = Math.floor(q), fq = q - iv, ip = Math.min(NV - 1, Math.floor(iv / 3)), saut = iv % 3 === 2 && ip < NV - 1 ? fq : 0, tourne = Math.sin(Math.PI * fq) * pa;
   let mo = L('mo'); if (y > haut.projets + H * .2 && y < haut.plus - H * .95) mo = 2 + ip + saut; const i0 = Math.min(MONDES.length - 2, Math.floor(mo)), fm = mo - i0, ma = MONDES[i0], mb = MONDES[i0 + 1];
-  U.uDe.value = ma.t; U.uVers.value = mb.t; U.uM.value = fm; ma.c ? U.uTA.value.set(ma.c.r, ma.c.g, ma.c.b, .92) : U.uTA.value.w = 0; mb.c ? U.uTB.value.set(mb.c.r, mb.c.g, mb.c.b, .92) : U.uTB.value.w = 0; if (ma.c) U.uTA.value.set(...ma.c.clone().convertLinearToSRGB().toArray(), .92); if (mb.c) U.uTB.value.set(...mb.c.clone().convertLinearToSRGB().toArray(), .92); U.uSombre.value = L('so');
+  U.uDe.value = ma.t; U.uVers.value = mb.t; U.uM.value = fm; ma.c ? U.uTA.value.set(ma.c.r, ma.c.g, ma.c.b, .92) : U.uTA.value.w = 0; mb.c ? U.uTB.value.set(mb.c.r, mb.c.g, mb.c.b, .92) : U.uTB.value.w = 0; if (ma.c) U.uTA.value.set(...ma.c.clone().convertLinearToSRGB().toArray(), .92); if (mb.c) U.uTB.value.set(...mb.c.clone().convertLinearToSRGB().toArray(), .92); U.uSombre.value = so;
   A.U.uCont.value.copy(ma.cont).lerp(mb.cont, fm); A.lumieres.contre.color.copy(A.U.uCont.value); A.lumieres.cle.color.copy(ma.cle).lerp(mb.cle, fm); const som = L('so'); A.lumieres.cle.intensity = 2.9 - som * .5; A.lumieres.contre.intensity = 2.0; A.U.uCont2.value = 1.15; prod.environmentIntensity = .95 - som * .25;
 
   // personnage
@@ -159,9 +164,12 @@ function image(t, dt) {
   // les patchs se collent un à un le long du parcours
   const rp = (y - haut.parcours) / H, n = Math.floor((rp + .45) / 1.15); for (const nom in PATCH) { const p = PATCH[nom], but = n >= ORDRE[nom] && rp > ORDRE[nom] * 1.15 + (DELAI[nom] || 0) ? 1 : 0; const h = Math.min(dt, .04); p.v += ((but - p.k) * 90 - p.v * (but ? 9 : 16)) * h; p.k = Math.max(0, p.k + p.v * h); A.colle[p.i] = p.k < .01 ? 0 : p.k; }
 
-  // panneau : il monte de la brume, suit un peu la souris, et ses lames tournent avec le défilement
-  pan.g.visible = pa > .002; if (y > haut.phrase - H && !pan.tot) { pan.tot = true; (async () => { for (let i = 0; i < NQ; i++) await pan.prendre(i).fini; })(); }
-  if (pan.g.visible) { const e = 1 - (1 - pa) ** 2; pan.maj(q); pan.g.position.set(PL.x * KZ, (PL.y - (1 - e) * 11) * KZ + Math.sin(t * .6) * .02, -SZ); pan.g.scale.setScalar(PL.s * KZ); pan.g.rotation.set((1 - e) * .5 - souris.y * .035, (m ? 0 : -.13) + souris.x * (m ? .03 : .07) + Math.sin(t * .4) * .012, 0); pan.u.uS.value = mix(pan.u.uS.value, survole ? 1 : 0, a); }
+  // la nuée : elle sort du hoodie, tourne autour de la tête, puis y retourne
+  const ca = L('ca'), rb = (y - haut.bonjour) / H; if (entree > .9) nuee.charger(); nuee.maj(t, dt, ca, v3.set(x * VH / 2 * AS, yy * VH / 2 + hh0 * VH * (m ? .1 : .25), 0), m ? AS * 5 * .80 : Math.min(AS * 5 * .72, 6.9), 2.6, m ? 2.1 : 1.35, m ? 1.75 : 2.75, rb * .9);
+
+  // carte : elle arrive d'en bas, suit un peu la souris, et repart vers le haut
+  pan.g.visible = pa > .002; if (y > haut.phrase - H && pan.vues !== VUES) { pan.vues = VUES; (async () => { for (const vue of VUES) await pan.prendre(vue).fini; })(); }
+  if (pan.g.visible) { const e = 1 - pa; pan.maj(VUES, q, 3, (y > haut.plus - H * 1.5 ? 1 : -1) * e * e * (3 - 2 * e)); pan.C.uV.value = mix(pan.C.uV.value, borne(vy * .16, -.55, .55), a); pan.C.uS.value = mix(pan.C.uS.value, survole ? 1 : 0, a); pan.g.position.set(PL.x * KZ, PL.y * KZ + Math.sin(t * .6) * .03, -SZ); pan.g.rotation.set(-souris.y * .03, (m ? 0 : -.05) + souris.x * (m ? .02 : .05) + Math.sin(t * .4) * .008, 0); }
   // galerie : visible par la pupille, puis plein écran
   if (y > haut.plus - H * 2) gal.charger();
   const dedansOeil = rayonP > 14; if (dedansOeil) { gal.maj(t, dt, (y - haut.galerie) / H * 5.5); const G = gal.C; G.uPC.value.set((x * .5 + .5) * W * DPR, (yy * .5 + .5) * H * DPR); G.uPR.value = rayonP * DPR; G.uPA.value = pas(18, 80, rayonP); G.uE.value = mix(.68, 1, doux(borne(rayonP / diag * 1.1))); if (!prise.on) { gal.x += prise.vx * dt; gal.y += prise.vy * dt; const fr = Math.exp(-dt * 3.2); prise.vx *= fr; prise.vy *= fr; } }
@@ -170,10 +178,10 @@ function image(t, dt) {
   const la = L('la'), ec = L('ec'), enBas = y > haut.contact - H, lw = largeurLogo(), ecart = m ? 0 : .235 * doux(borne(entree * 1.5 - .1)), Y = mix(Y_INTRO, yLogo(), doux(borne(entree * 1.5 - .1)));
   lettres.forEach((l, i) => { const g = 1 + ec * (1 + Math.abs(l.cx) * .6), px = l.cx * lw * g + Math.sign(l.cx) * ecart, hh = lw * 141 / 532; l.u.uP.value.set(px / AS * 2 + souris.x * .012, Y + (enBas ? 0 : ec * .12) - souris.y * .012 + Math.sin(t * .7 + i) * .004, l.ww * lw * (1 + ec * .12), hh * (1 + ec * .12)); l.u.uRo.value = l.cx * ec * -.12; l.u.uT.value.set(0, .80, 0, (lettresVues ? 1 : 0) * borne(la) * (1 - borne((ec - .55) * 1.8))); });
   // rochers, pétales, premier plan
-  const ro = L('ro'), av = L('av'), arrive = 1 - (1 - entree) ** 3, dy = Math.sin(y / H * .9) * .10 + (y < haut.definition ? y / H * .22 : 0);
-  for (const f of FLOT) { const e2 = (1 - arrive) * 1.4; f.u.uP.value.set(f.x * (1 + e2) + souris.x * f.p * .06, f.y * (1 + e2) + dy * f.p - souris.y * f.p * .08 + Math.sin(t * .5 + f.x * 9) * .018 * f.p, f.s, f.s); f.u.uRo.value = f.a + t * f.v * .6; f.u.uT.value.w = ro * arrive * (f.dv ? 1 - pa : 1); }
+  const ro = L('ro'), av = L('av'), arrive = 1 - (1 - entree) ** 3, dy = Math.sin(y / H * .9) * .10 + (y < haut.bonjour ? y / H * .22 : 0);
+  for (const f of FLOT) { const e2 = (1 - arrive) * 1.4; f.u.uP.value.set((m && f.u.uTh.value > 1 ? (f.x < 0 ? Math.min(-1.1, f.x) : Math.max(.93, f.x)) : f.x) * (1 + e2) + souris.x * f.p * .06, f.y * (1 + e2) + dy * f.p - souris.y * f.p * .08 + Math.sin(t * .5 + f.x * 9) * .018 * f.p, f.s, f.s); f.u.uRo.value = f.a + t * f.v * .6; f.u.uT.value.w = ro * arrive * (f.dv ? (1 - pa) * (1 - ca) : f.y > .6 ? 1 - ca : 1); }
   for (const p of petales) { p.y -= (p.vy - vy * .10 * p.p) * dt; p.x += (p.vx + Math.sin(t + p.k) * .03) * dt; if (p.y < -1.3) p.y += 2.6; if (p.y > 1.3) p.y -= 2.6; if (p.x > 1.3) p.x -= 2.6; p.u.uP.value.set(p.x + souris.x * p.p * .05, p.y, p.s, p.s * (.35 + .65 * Math.abs(Math.cos(t * .9 + p.k)))); p.u.uRo.value = p.k + t * .7; }
-  avant.forEach((q) => { q.u.uP.value.set(souris.x * .03, -1 + q.h * .92 - (1 - av) * .9 - (1 - arrive) * .7 - souris.y * .03, q.w * 1.05, q.h * 1.05); q.u.uT.value.w = borne(av * 1.5); }); avant[0].u.uT.value.y = .62; voile.material.uniforms.uV.value = L('vo') * arrive;
+  avant.forEach((q) => { q.u.uP.value.set(souris.x * .03, -1 + q.h * .92 - (1 - av) * .9 - (1 - arrive) * .7 - souris.y * .03, q.w * 1.05, q.h * 1.05); q.u.uT.value.w = borne(av * 1.5); }); voile.material.uniforms.uV.value = L('vo') * arrive;
 
   interfaceDom(t, dt, q, pa, mo);
   if (window.__saute) return;
@@ -187,36 +195,41 @@ function image(t, dt) {
 const ORDRE = { bac: 0, mmi: 1, paris: 2, ballon: 3, damier: 3, manette: 3, vinyle: 3, coccinelle: 3, fleches: 3, curseur: 3, macaron: 4, coeur: 4 }, DELAI = { bac: .12, mmi: .12, paris: .12, ballon: -.02, damier: .06, manette: .14, vinyle: .22, coccinelle: .30, fleches: .38, curseur: .46, macaron: -.1, coeur: .1 };
 
 function interfaceDom(t, dt, q, pa, mo) {
-  const max = document.documentElement.scrollHeight - innerHeight; jauge.style.transform = `translateY(${borne(y / max) * 63}px)`; const clair = Math.abs(mo - M_PLUS) < .5 && rayonP < H * .3; if (clair !== nav.clair) { nav.clair = clair; document.body.classList.toggle('jour', clair); }
-  // définition : les mots s'allument
-  const rd = (y - haut.definition) / H; if (rd > -1 && rd < 2.2) mots.forEach((e, i) => e.classList.toggle('on', rd > .05 + i / mots.length * 1.15));
+  const max = document.documentElement.scrollHeight - innerHeight; jauge.style.transform = `translateY(${borne(y / max) * 63}px)`; const clair = !!MONDES[Math.round(mo)]?.jour && rayonP < H * .3 && entree > .35; if (clair !== nav.clair) { nav.clair = clair; couleurBarre.content = clair ? '#dfe6e5' : '#000000'; document.body.classList.toggle('jour', clair); }
+  // le texte d'accueil s'efface dès qu'on défile ; présentation : deux temps
+  heroBas.style.opacity = 1 - pas(.06, .34, y / H);
+  const rb = (y - haut.bonjour) / H, nb = rb < -.45 || rb > 3.1 ? -1 : rb < 1.18 ? 0 : rb > 1.42 ? 1 : 2; if (nb !== temps.n) { temps.n = nb; temps.forEach((e, i) => e.classList.toggle('vu', i === nb)); }
   // parcours
   const rp = (y - haut.parcours) / H; if (rp > -1.2 && rp < 6.6) { const n = rp > -.1 && rp < 5.75 ? Math.min(4, Math.floor((rp + .25) / 1.15)) : -1; if (n !== etapes.n) { classe(etapes, n); etapes.n = n; } crans.forEach((c, i) => c.style.setProperty('--k', borne((rp + .25 - i * 1.15) / 1.15))); }
   // bandes
   const bh = (y - haut.phrase) / H; if (bh > -1.2 && bh < 1.8) { const w = b1.scrollWidth / 4; b1.style.transform = `translateX(${-((t * 60 + y * .5) % w)}px)`; b2.style.transform = `translateX(${((t * 60 + y * .5) % (b2.scrollWidth / 4)) - b2.scrollWidth / 4}px)`; }
   // vedettes : le texte, la légende de la vue et la progression
-  const r = Math.round(q), vuP = pa > .75 && y < haut.plus - H * .5 ? Math.floor(r / 3) : -1; if (vuP !== fiches.n) { classe(fiches, vuP); fiches.n = vuP; if (vuP >= 0) num.textContent = deux(vuP + 1); } barre.style.setProperty('--k', (q + 1) / NQ); barre.parentNode.style.opacity = borne(pa * 4 - 3);
-  if (leg.n !== r) { leg.n = r; leg.textContent = VUES[r]?.l || ''; pips.forEach((e, i) => e.classList.toggle('on', i === r % 3)); } vueE.style.opacity = borne(pa * 4 - 3); leg.style.opacity = borne(1 - Math.sin(Math.PI * (q - Math.floor(q))) * 1.6);
-  const sv = fin && vuP >= 0 && !couvert && surPanneau(souris.px, souris.py); if (sv !== survole) { survole = sv; document.body.classList.toggle('main', sv); }
+  const r = Math.round(q), vuP = pa > .75 && y < haut.plus - H * .5 ? Math.floor(r / 3) : -1; if (vuP !== fiches.n) { classe(fiches, vuP); fiches.n = vuP; if (vuP >= 0) num.textContent = deux(vuP + 1); } barre.style.setProperty('--k', (q + 1) / NQ);
+  // sur téléphone, la carte suivante passe sur le texte : il s'efface pendant le changement de projet
+  const fq = q - Math.floor(q), ch = mob() && Math.floor(q) % 3 === 2 && fq > 0 && fq < 1 ? Math.max(1 - pas(0, .18, fq), pas(.90, 1, fq)) : 1; boiteF.style.opacity = ch;
+  if (leg.n !== r) { leg.n = r; leg.textContent = VUES[r]?.l || ''; pips.forEach((e, i) => e.classList.toggle('on', i === r % 3)); } vueE.style.opacity = barre.parentNode.style.opacity = borne(pa * 4 - 3) * ch; leg.style.opacity = borne(1 - Math.sin(Math.PI * (q - Math.floor(q))) * 1.6);
+  const sn = fin && nb === 1 && !couvert ? surNuee(souris.px, souris.py) : -1; nuee.survol = sn; const sv = sn >= 0 || (fin && vuP >= 0 && !couvert && surCarte(souris.px, souris.py)); if (sv !== survole) { survole = sv; document.body.classList.toggle('main', sv); }
   // « Vous voulez en voir plus ? » s'efface quand on plonge ; le texte de la galerie n'apparaît qu'une fois dedans
   const o1 = 1 - pas(.95, 1.25, (y - haut.plus) / H), rg = (y - haut.galerie) / H, o2 = plein ? borne((2.3 - rg) * 5) : 0; plusT.style.opacity = o1; plusT.style.visibility = o1 < .02 ? 'hidden' : ''; galT.classList.toggle('on', o2 > .5); finT.style.opacity = pas(-.22, .05, (y - haut.contact) / H);
-  const sg = fin && plein && !couvert && !prise.on && libre(souris.px, souris.py) ? viserGal(souris.px, souris.py) : -1; if (sg !== gal.survol) { gal.survol = sg; if (sg >= 0) { const p = P[sg]; etiq.innerHTML = `<b>${sur(p.titre)}</b> ${sur(p.reel ? p.type : 'Projet fictif')}`; } } etiq.classList.toggle('vu', sg >= 0); if (sg >= 0) etiq.style.transform = `translate(${Math.min(souris.px + 18, W - etiq.offsetWidth - 12)}px,${souris.py + 22}px)`;
+  const sg = fin && plein && !couvert && !prise.on && libre(souris.px, souris.py) ? viserGal(souris.px, souris.py) : -1; if (sg !== gal.survol) { gal.survol = sg; if (sg >= 0) { const p = P[sg]; etiq.innerHTML = `<b>${sur(p.titre)}</b> ${sur(p.type)}`; } } etiq.classList.toggle('vu', sg >= 0); if (sg >= 0) etiq.style.transform = `translate(${Math.min(souris.px + 18, W - etiq.offsetWidth - 12)}px,${souris.py + 22}px)`;
   document.body.classList.toggle('prise', plein && fin && !couvert); document.body.classList.toggle('tenu', prise.on);
 }
 /* sous le texte et les boutons de la galerie, les affiches ne réagissent pas */
 const libre = (px, py) => px >= 0 && !document.querySelector('.nav:hover') && ![...galT.children].some((e) => { const r = e.getBoundingClientRect(); return px > r.left - 16 && px < r.right + 16 && py > r.top - 16; }), viserGal = (px, py) => gal.viser((px / W - .5) * 10 * AS, (.5 - py / H) * 10);
-const surPanneau = (px, py) => { if (px < 0) return false; v2.set(px / W * 2 - 1, -(py / H) * 2 + 1); rayon.setFromCamera(v2, cam); pan.g.updateMatrixWorld(true); return rayon.intersectObject(pan.cible).length > 0; };
+const viser = (px, py) => { v2.set(px / W * 2 - 1, -(py / H) * 2 + 1); rayon.setFromCamera(v2, cam); };
+const surCarte = (px, py) => { if (px < 0) return false; viser(px, py); pan.g.updateMatrixWorld(true); return rayon.intersectObject(pan.cible).length > 0; };
+const surNuee = (px, py) => { if (px < 0 || !nuee.g.visible) return -1; viser(px, py); nuee.g.updateMatrixWorld(true); const l = rayon.intersectObjects(nuee.g.children); return l.length ? nuee.M.find((o) => o.m === l[0].object).i : -1; };
 
 /* ---------- 5. Interactions ---------- */
 let lenis = null; if (!calme && window.Lenis) lenis = new window.Lenis({ lerp: .09, wheelMultiplier: .9 });
 const aller = (v, o = {}) => (lenis ? lenis.scrollTo(v, { duration: 1.8, ...o }) : scrollTo({ top: v }));
-const CIBLE = { parcours: .35, projets: DEB, galerie: .3, contact: 1.3 };
+const CIBLE = { bonjour: .4, parcours: .35, projets: DEB, galerie: .3, contact: 1.3 };
 /* trajet long : un fondu au noir plutôt que tout le site en accéléré */
 const noir = $('#noir'), sauter = (v) => { if (calme) return aller(v); noir.classList.add('vu'); setTimeout(() => { lenis ? lenis.scrollTo(v, { immediate: true, force: true }) : scrollTo(0, v); setTimeout(() => noir.classList.remove('vu'), 120); }, 380); };
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-ouvre]'); if (b) return ouvrirFiche(+b.dataset.ouvre, e);
   const a = e.target.closest('a[href^="#"]'); if (a) { const id = a.getAttribute('href').slice(1); if (haut[id] === undefined) return; e.preventDefault(); const v = haut[id] + (CIBLE[id] || 0) * H; if (a.id === 'encore') { clin(); aller(v, { duration: 3.8, easing: (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2) }); } else if (Math.abs(v - y) > H * 4) sauter(v); else aller(v, { duration: 2 }); return; }
-  if (e.target !== cv) return; if (fiches.n >= 0 && surPanneau(e.clientX, e.clientY)) ouvrirFiche(P.indexOf(V[fiches.n]), e); else if (plein && prise.d < 7 && libre(e.clientX, e.clientY)) { const i = viserGal(e.clientX, e.clientY); if (i >= 0) ouvrirFiche(i, e); }
+  if (e.target !== cv) return; if (temps.n === 1) { const i = surNuee(e.clientX, e.clientY); if (i >= 0) ouvrirFiche(i, e); } else if (fiches.n >= 0 && surCarte(e.clientX, e.clientY)) ouvrirFiche(P.indexOf(V[fiches.n]), e); else if (plein && prise.d < 7 && libre(e.clientX, e.clientY)) { const i = viserGal(e.clientX, e.clientY); if (i >= 0) ouvrirFiche(i, e); }
 });
 $('#encore').addEventListener('pointerenter', () => { if (clinT > .9) { clin(); clinP = 4.6; } });
 /* le mur de la galerie s'attrape et se lance */
@@ -224,13 +237,12 @@ const prise = { on: false, x: 0, y: 0, vx: 0, vy: 0, d: 0, t: 0 };
 cv.addEventListener('pointerdown', (e) => { prise.d = 0; if (!plein || e.button) return; Object.assign(prise, { on: true, x: e.clientX, y: e.clientY, vx: 0, vy: 0, t: e.timeStamp }); cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', (e) => { if (!prise.on) return; const dx = (e.clientX - prise.x) / H * 10, dy = -(e.clientY - prise.y) / H * 10, dt = Math.max(8, e.timeStamp - prise.t) / 1000; prise.d += Math.abs(e.clientX - prise.x) + Math.abs(e.clientY - prise.y); gal.x += dx; gal.y += dy; prise.vx = mix(prise.vx, dx / dt, .4); prise.vy = mix(prise.vy, dy / dt, .4); prise.x = e.clientX; prise.y = e.clientY; prise.t = e.timeStamp; });
 for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, (e) => { if (e.timeStamp - prise.t > 90) prise.vx = prise.vy = 0; prise.on = false; });
-$$('[data-filtre]').forEach((b) => b.addEventListener('click', () => { gal.filtre = b.dataset.filtre; $$('[data-filtre]').forEach((o) => o.setAttribute('aria-pressed', o === b)); }));
 let yN = 0; addEventListener('scroll', () => { const n = scrollY; if (Math.abs(n - yN) > 6) { nav.classList.toggle('cache', n > yN && n > H * .3); yN = n; } }, { passive: true }); nav.addEventListener('focusin', () => nav.classList.remove('cache'));
 addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; souris.px = e.clientX; souris.py = e.clientY; if (!calme) { souris.tx = e.clientX / W * 2 - 1; souris.ty = e.clientY / H * 2 - 1; } }, { passive: true });
 
 /* la liste complète, avec un aperçu qui suit la souris */
 const pos = { x: 0, y: 0 }, index = $('#index');
-if (fin) { $('#lignes').addEventListener('pointerover', (e) => { const b = e.target.closest('button'); if (!b) return; ap.classList.add('vu'); ap.classList.toggle('large', !P[b.dataset.ouvre].reel); vues.forEach((v, i) => v.classList.toggle('on', i === +b.dataset.ouvre)); }); $('#lignes').addEventListener('pointerleave', () => ap.classList.remove('vu')); }
+if (fin) { $('#lignes').addEventListener('pointerover', (e) => { const b = e.target.closest('button'); if (!b) return; ap.classList.add('vu'); ap.classList.toggle('large', !P[b.dataset.ouvre].haut); vues.forEach((v, i) => v.classList.toggle('on', i === +b.dataset.ouvre)); }); $('#lignes').addEventListener('pointerleave', () => ap.classList.remove('vu')); }
 /* fenêtres : la liste et les fiches s'ouvrent en rond depuis le clic */
 const montrer = (d, e) => { d.style.setProperty('--x', (e?.clientX || W / 2) + 'px'); d.style.setProperty('--y', (e?.clientY || H / 2) + 'px'); d.setAttribute('data-lenis-prevent', ''); d.classList.remove('ferme'); lenis?.stop(); d.showModal(); d.scrollTop = 0; setTimeout(() => { couvert = !!$('dialog[open]:not(.ferme)'); }, 900); };
 const cacher = (d, apres) => { if (!d.open || d.classList.contains('ferme')) return; d.classList.add('ferme'); if (!$('dialog[open]:not(.ferme)')) couvert = false; setTimeout(() => { d.close(); d.classList.remove('ferme'); apres?.(); if (!$('dialog[open]')) lenis?.start(); }, calme ? 20 : 480); };
@@ -253,7 +265,7 @@ $('#ecrire').addEventListener('click', () => { clin(); if (PATCH) for (const n i
 const son = $('.son'); son.addEventListener('click', () => { const on = son.getAttribute('aria-pressed') !== 'true'; son.setAttribute('aria-pressed', on); vent(on); }); document.addEventListener('visibilitychange', () => { if (son.getAttribute('aria-pressed') === 'true') vent(!document.hidden); });
 
 const vus = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting && ouvert) e.target.classList.add('vu'); else if (!e.isIntersecting && e.boundingClientRect.top > 0) e.target.classList.remove('vu'); }), { rootMargin: '0px 0px -7% 0px' });
-const ouvrir = () => { ouvert = true; $$('.rv,.fd').forEach((e) => vus.observe(e)); nav.classList.remove('attente'); document.body.classList.remove('fige'); lenis?.start(); };
+const ouvrir = () => { ouvert = true; $$('.rv,.fd').forEach((e) => { if (!e.closest('.bonj')) vus.observe(e); }); nav.classList.remove('attente'); document.body.classList.remove('fige'); lenis?.start(); };
 taille(); let largeur = innerWidth; addEventListener('resize', () => { if (!fin && innerWidth === largeur) return; largeur = innerWidth; taille(); }); document.fonts?.ready.then(parcours); addEventListener('load', parcours);
 const h0 = performance.now(); let av0 = h0, lent = 0, nImg = 0;
 const boucle = (n) => { requestAnimationFrame(boucle); if (window.__pause) return; const dt = Math.min(.06, (n - av0) / 1000); av0 = n; lenis?.raf(n);

@@ -8,18 +8,21 @@
    suite (sans oublier la virgule) et change les infos.
 
    - titre, client, type, annee, description : les textes. Le début
-     de la description s'affiche à côté du panneau, le reste quand on
+     de la description s'affiche à côté de la carte, le reste quand on
      ouvre le projet.
-   - reel    : true = vrai projet. Sans cette ligne, le projet est
-               marqué « Projet fictif » partout.
-   - vedette : le projet est présenté en grand sur le panneau, avec son
-               monde en couleur. On donne 3 images de sa galerie :
+   - vedette : le projet est présenté en grand, avec son monde en
+               couleur. On donne 3 images de sa galerie :
                [numéro, 'petite légende'] (la première image est 0).
                Garde 4 ou 5 vedettes.
                zoom : 1.2 agrandit un peu ces images (facultatif).
-               Tous les projets sont dans la galerie de l'œil.
-   - image   : vrai projet : visuel en hauteur 2:3 (800 × 1200 px)
-               projet fictif : visuel en largeur 3:2 (1200 × 800 px)
+   - tel     : les 3 images montrées sur téléphone, où la carte est en
+               hauteur. Même écriture ; 'image' = la couverture du projet.
+               Deux nombres en plus règlent le cadrage : de gauche (0) à droite (1),
+               puis de bas (0) en haut (1).
+               Sans cette ligne : la couverture, puis les 2 premières vedettes.
+   - image   : la couverture, visible dans la galerie de l'œil
+   - haut    : true si la couverture est en hauteur 2:3 (800 × 1200 px).
+               Sans cette ligne, elle est en largeur 3:2 (1200 × 800 px).
    - couleur : la couleur du monde et de la fiche ;  encre : le texte dessus
    - galerie : toutes les images de la fiche. legende = petit texte dessous,
                demi: true = image sur la moitié de la largeur,
@@ -27,14 +30,14 @@
    ========================================================= */
 
 window.PROJETS = [
-  /* ---------- Vrais projets : un monde chacun ---------- */
   {
     titre: 'Bureau Vallée',
     vedette: [[0, "Le catalogue d'octobre, ouvert"], [3, "Le Black Friday de novembre"], [2, "Les 12 pages d'octobre"]], zoom: 1.12,
+    tel: [['image', "La couverture d'octobre", .5, 1], [1, 'Le catalogue, en main'], [4, 'Le Black Friday de novembre']],
     client: 'Bureau Vallée',
     type: 'E-catalogues, édition',
     annee: 2026,
-    reel: true,
+    haut: true,
     image: 'assets/projets/bureau-vallee/couverture-portrait.webp',
     couleur: '#6b2f92',
     encre: '#fcd424',
@@ -53,7 +56,7 @@ window.PROJETS = [
     client: 'Coccinelle',
     type: 'Bannières web, promotions',
     annee: 2026,
-    reel: true,
+    haut: true,
     image: 'assets/projets/coccinelle/couverture-portrait.webp',
     couleur: '#D4EEF2',
     encre: '#C62B1C',
@@ -74,10 +77,11 @@ window.PROJETS = [
   {
     titre: 'Diapar',
     vedette: [[1, "La couverture, dans la lumière"], [0, "Les pages intérieures"], [3, "Le recto et le dos"]],
+    tel: [['image', 'Le recto et le dos'], [1, 'La couverture, dans la lumière'], [0, 'Les pages intérieures']],
     client: 'Diapar',
     type: 'Édition, agenda 2027',
     annee: 2026,
-    reel: true,
+    haut: true,
     image: 'assets/projets/diapar/couverture-portrait.webp',
     couleur: '#b9c4ac',
     encre: '#1f2a22',
@@ -93,14 +97,14 @@ window.PROJETS = [
   {
     titre: 'Casque Nocturne',
     vedette: [[0, "La dernière image du film"], [2, "Gros plan sur la visière"], [3, "Vue du dessus, le lion"]],
-    client: 'Projet personnel',
+    tel: [['image', 'Le casque, de profil'], [2, 'Gros plan sur la visière'], [3, 'Vue du dessus, le lion']],
     type: 'Motion design, casque F1 concept',
     annee: 2026,
-    reel: true,
+    haut: true,
     image: 'assets/projets/nocturne/couverture-portrait.webp',
     couleur: '#c8141c',
     encre: '#ffffff',
-    description: "Casque concept imaginé pour la course de nuit du Grand Prix de Las Vegas : noir verni intégral, rouge, logos détourés en blanc. Le film de 15 s le met en scène comme une pub produit : caméra en mouvement continu, reflets qui glissent sur le vernis, transitions en whip-pan, puis la signature écrite à la plume. Une version 9:16 existe pour les réseaux. Projet personnel, non officiel, sans lien avec l'écurie ni le pilote.",
+    description: "Casque concept imaginé pour la course de nuit du Grand Prix de Las Vegas : noir verni intégral, rouge, logos détourés en blanc. Le film de 15 s le met en scène comme une pub produit : caméra en mouvement continu, reflets qui glissent sur le vernis, transitions en whip-pan, puis la signature écrite à la plume. Une version 9:16 existe pour les réseaux. Concept non officiel.",
     galerie: [
       { image: 'assets/projets/nocturne/affiche.webp', video: 'assets/projets/nocturne/nocturne-16x9.mp4', legende: 'Le film, 15 s (son à activer : musique et moteurs)' },
       { image: 'assets/projets/nocturne/planche.webp', legende: 'La planche du casque : cinq vues et la palette' },
@@ -115,7 +119,7 @@ window.PROJETS = [
     client: 'UFOLEP',
     type: 'Affiches, événement sportif',
     annee: 2024,
-    reel: true,
+    haut: true,
     image: 'assets/projets/ufo-street/couverture-portrait.webp',
     couleur: '#b5965a',
     encre: '#14110b',
@@ -129,10 +133,10 @@ window.PROJETS = [
   {
     titre: 'Blois Go',
     vedette: [[0, "La ville devient un terrain de jeu"], [3, "La chasse aux œuvres"], [4, "Les récompenses"]],
-    client: "Projet d'école",
+    tel: [['image', "La carte des œuvres"], [3, "La chasse aux œuvres"], [4, 'Les récompenses']],
     type: 'UI design, application mobile',
     annee: 2026,
-    reel: true,
+    haut: true,
     image: 'assets/projets/blois-go/couverture-portrait.webp',
     couleur: '#2f8cff',
     encre: '#0b1020',
@@ -154,14 +158,13 @@ window.PROJETS = [
   },
   {
     titre: 'Uniqlo x Patagonia',
-    client: 'Projet personnel',
     type: 'Webdesign, site lookbook',
     annee: 2026,
-    reel: true,
+    haut: true,
     image: 'assets/projets/uniqlo-patagonia/couverture-portrait.webp',
     couleur: '#4d6a60',
     encre: '#ffffff',
-    description: "Site lookbook pour une collab imaginaire entre Uniqlo et Patagonia, dans l'esprit des lookbooks outdoor. Au scroll, chaque produit (la veste, le sac, les chaussures) reste épinglé à l'écran et change d'état, puis la fiche produit prend le relais. Le site est pensé pour l'ordinateur et pour le mobile. Collab fictive et non officielle, sans lien avec Uniqlo ni avec Patagonia.",
+    description: "Site lookbook pour une collab entre Uniqlo et Patagonia, dans l'esprit des lookbooks outdoor. Au scroll, chaque produit (la veste, le sac, les chaussures) reste épinglé à l'écran et change d'état, puis la fiche produit prend le relais. Le site est pensé pour l'ordinateur et pour le mobile. Concept non officiel.",
     galerie: [
       { image: 'assets/projets/uniqlo-patagonia/accueil.webp', video: 'assets/projets/uniqlo-patagonia/scroll.mp4', legende: 'Le site au scroll, sur ordinateur et sur mobile' },
       { image: 'assets/projets/uniqlo-patagonia/accueil.webp', legende: "L'accueil : « Built for every adventure »" },
@@ -174,14 +177,13 @@ window.PROJETS = [
   },
   {
     titre: "Rapport d'activité IUT de Blois",
-    client: 'Projet personnel',
     type: 'Édition, rapport annuel',
     annee: 2026,
-    reel: true,
+    haut: true,
     image: 'assets/projets/rapport-iut-blois/couverture-portrait.webp',
     couleur: '#1d2c5e',
     encre: '#ff8c4e',
-    description: "Couvertures du rapport d'activité de l'IUT de Blois, sur trois années. La même direction artistique revient chaque année : le dernier chiffre de l'année en géant, coupé par le haut de la page, un titre large et gras, et en bas un lieu connu de Blois dessiné au trait. Une couleur par année : le château et son escalier François Ier en 2024, le pont Jacques-Gabriel en 2025, l'escalier Denis-Papin en 2026. Projet personnel et non officiel, sans lien avec l'IUT de Blois ni avec l'Université de Tours.",
+    description: "Couvertures du rapport d'activité de l'IUT de Blois, sur trois années. La même direction artistique revient chaque année : le dernier chiffre de l'année en géant, coupé par le haut de la page, un titre large et gras, et en bas un lieu connu de Blois dessiné au trait. Une couleur par année : le château et son escalier François Ier en 2024, le pont Jacques-Gabriel en 2025, l'escalier Denis-Papin en 2026. Concept non officiel.",
     galerie: [
       { image: 'assets/projets/rapport-iut-blois/bureau.webp', legende: 'Les trois rapports : 2024, 2025 et 2026' },
       { image: 'assets/projets/rapport-iut-blois/couvertures.webp', legende: 'Les trois couvertures à plat' },
@@ -195,7 +197,7 @@ window.PROJETS = [
     client: 'Supermarchés G20',
     type: 'Affiche, vitrine magasin',
     annee: 2026,
-    reel: true,
+    haut: true,
     image: 'assets/projets/g20-bel-ete/couverture-portrait.webp',
     couleur: '#4fc0de',
     encre: '#0c3040',
@@ -211,14 +213,14 @@ window.PROJETS = [
   {
     titre: 'Smashy',
     vedette: [[0, "Smashy, la mascotte"], [3, "Les écrans menu du comptoir"], [7, "Les tenues de l'équipe"]],
-    client: 'Projet personnel',
+    tel: [['image', 'Les boîtes burger'], [0, 'Smashy, la mascotte', .04], [6, 'Le sac à emporter']],
     type: 'Identité visuelle, fast-food',
     annee: 2026,
-    reel: true,
+    haut: true,
     image: 'assets/projets/smashy/couverture-portrait.webp',
     couleur: '#c93325',
     encre: '#fff3d6',
-    description: "Identité complète d'une marque de smash burgers inventée de A à Z. Smashy, la mascotte, est un burger tout droit sorti d'un dessin animé des années 30 : gants blancs, jambes en spaghetti et spatule sur l'épaule. Un logo bien gras, des titres en Anton, une palette ketchup, moutarde et brioche et un damier de diner se déclinent partout : affiches, écrans menu au-dessus du comptoir, menu papier, boîtes et sac, tenue du personnel et carte de fidélité. Marque fictive, projet personnel.",
+    description: "Identité complète d'une marque de smash burgers, de A à Z. Smashy, la mascotte, est un burger tout droit sorti d'un dessin animé des années 30 : gants blancs, jambes en spaghetti et spatule sur l'épaule. Un logo bien gras, des titres en Anton, une palette ketchup, moutarde et brioche et un damier de diner se déclinent partout : affiches, écrans menu au-dessus du comptoir, menu papier, boîtes et sac, tenue du personnel et carte de fidélité.",
     galerie: [
       { image: 'assets/projets/smashy/mascotte.webp', legende: 'Smashy, la mascotte, et ses quatre poses' },
       { image: 'assets/projets/smashy/identite.webp', demi: true, legende: 'Le logo et ses déclinaisons, la palette, les typographies et les emballages' },
@@ -234,14 +236,13 @@ window.PROJETS = [
   },
   {
     titre: 'Nigi Nigi',
-    client: 'Projet personnel',
     type: 'Identité visuelle, street food japonaise',
     annee: 2026,
-    reel: true,
+    haut: true,
     image: 'assets/projets/nigi-nigi/couverture-portrait.webp',
     couleur: '#1c3b2f',
     encre: '#fbf1de',
-    description: "Identité d'un comptoir d'onigiri et de karaage. Nigi-kun, la mascotte, est un onigiri tout rond, avec une bande de nori en guise de short et une prune umeboshi posée sur la tête. Le vert profond, le rouge prune et le crème du riz, le japonais et le français mélangés et un damier vert se retrouvent dans les posts, les écrans menu, le menu papier, le bento, le cornet à karaage, la tenue du personnel et la carte de fidélité tamponnée. Marque fictive, projet personnel.",
+    description: "Identité d'un comptoir d'onigiri et de karaage. Nigi-kun, la mascotte, est un onigiri tout rond, avec une bande de nori en guise de short et une prune umeboshi posée sur la tête. Le vert profond, le rouge prune et le crème du riz, le japonais et le français mélangés et un damier vert se retrouvent dans les posts, les écrans menu, le menu papier, le bento, le cornet à karaage, la tenue du personnel et la carte de fidélité tamponnée.",
     galerie: [
       { image: 'assets/projets/nigi-nigi/mascotte.webp', legende: 'Nigi-kun, la mascotte, et ses quatre poses' },
       { image: 'assets/projets/nigi-nigi/identite.webp', demi: true, legende: 'Le logo et ses déclinaisons, la palette, les typographies et les emballages' },
@@ -259,14 +260,13 @@ window.PROJETS = [
   },
   {
     titre: 'Plouf',
-    client: 'Projet personnel',
     type: 'Identité visuelle, bubble tea',
     annee: 2026,
-    reel: true,
+    haut: true,
     image: 'assets/projets/plouf/couverture-portrait.webp',
     couleur: '#c4a5db',
     encre: '#432b29',
-    description: "Identité d'un bar à bubble tea. Bulle, la mascotte, est une grenouille en bob rose qui a confondu sa mare avec un gobelet de thé au lait. Des couleurs tirées des boissons (taro, fraise, thé au lait, matcha), une typo toute ronde et des bulles partout : affiches, écrans menu, carte sur présentoir, gobelets et sac, tenue du personnel et carte de fidélité à bulles. Marque fictive, projet personnel.",
+    description: "Identité d'un bar à bubble tea. Bulle, la mascotte, est une grenouille en bob rose qui a confondu sa mare avec un gobelet de thé au lait. Des couleurs tirées des boissons (taro, fraise, thé au lait, matcha), une typo toute ronde et des bulles partout : affiches, écrans menu, carte sur présentoir, gobelets et sac, tenue du personnel et carte de fidélité à bulles.",
     galerie: [
       { image: 'assets/projets/plouf/mascotte.webp', legende: 'Bulle, la mascotte, et ses quatre poses' },
       { image: 'assets/projets/plouf/identite.webp', demi: true, legende: 'Le logo et ses déclinaisons, la palette, les typographies et les emballages' },
@@ -283,7 +283,6 @@ window.PROJETS = [
     ],
   },
 
-  /* ---------- Projets fictifs : le mur d'affiches ---------- */
   {
     titre: 'Clásico Nocturne',
     client: 'Ligue des Quartiers',

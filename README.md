@@ -116,24 +116,24 @@ Ajouter `?direct` à l'adresse saute l'intro.
 
 ## Le portfolio 3D : `adem/`
 
-Une deuxième version du portfolio, entièrement en 3D. Un personnage de dessin animé (boucles brunes, moustache et bouc légers, hoodie noir) guide la visite : il suit la souris du regard, présente les projets et fait des clins d'œil.
+Une deuxième version du portfolio, entièrement en 3D. Un personnage de dessin animé (boucles brunes, yeux marron, hoodie noir) guide la visite : il suit la souris du regard, présente les projets et fait des clins d'œil.
 
 **À voir avec Live Server** : ouvre `adem/index.html`, puis *Open with Live Server*. Ajoute `?direct` à l'adresse pour passer l'intro.
 
 | Étape | Ce qui se passe |
 |---|---|
 | Intro | un laser grave « ADEM » dans la pierre, la dalle éclate |
-| Accueil | les lettres de pierre s'écartent autour du personnage |
-| Définition | les mots s'allument un par un au scroll |
+| Accueil | le jour se lève sur la vallée, les lettres de pierre s'écartent autour du personnage |
+| Présentation | « Salut, moi c'est Adem. », puis les projets sortent du hoodie et tournent autour de lui |
 | Parcours | gros plans sur le hoodie : un patch se colle à chaque étape |
-| Projets | 5 projets, un seul à la fois, sur un grand panneau d'affichage à lames : 3 images chacun, et le décor prend leur couleur |
+| Projets | 5 projets, un seul à la fois, sur une grande carte aux coins ronds : 3 images chacun, et la vallée prend leur couleur |
 | Voir plus | « Vous voulez en voir plus ? » : clin d'œil, puis la caméra plonge dans sa pupille |
-| Galerie | dans l'œil, un mur sans fin des 37 projets, à attraper et faire glisser ; filtres Vrais / Fictifs, et la liste complète |
+| Galerie | dans l'œil, un mur sans fin des 37 projets, à attraper et faire glisser, et la liste complète |
 | Contact | on ressort de l'œil, retour à l'accueil |
 
-- **Tes projets** sont dans `adem/js/projets.js` (l'autre site garde sa propre liste, `js/projets.js`). `reel: true` = vrai projet ; sans cette ligne, le projet est marqué « Projet fictif ». Le mode d'emploi est en haut du fichier.
-- **Choisir les projets mis en avant** : ceux qui ont une ligne `vedette` passent sur le grand panneau, dans l'ordre du fichier (4 ou 5, c'est l'idéal). Elle liste 3 images de la galerie du projet, avec une petite légende : `vedette: [[0, 'La couverture'], [2, 'Les pages'], [1, 'Le dos']]`. Pour en retirer un, supprime sa ligne `vedette` : il reste dans la galerie.
-- **Remplacer un projet fictif par un vrai** : supprime son bloc, copie celui d'un vrai projet à la suite des autres vrais, et donne-lui une image en hauteur (800 × 1200 px). Les compteurs et la galerie se recalculent tout seuls.
+- **Tes projets** sont dans `adem/js/projets.js` (l'autre site garde sa propre liste, `js/projets.js`). `haut: true` = la couverture est en hauteur (800 × 1200 px), sinon en largeur (1200 × 800 px). Le mode d'emploi est en haut du fichier.
+- **Choisir les projets mis en avant** : ceux qui ont une ligne `vedette` passent sur la grande carte, dans l'ordre du fichier (4 ou 5, c'est l'idéal). Elle liste 3 images de la galerie du projet, avec une petite légende : `vedette: [[0, 'La couverture'], [2, 'Les pages'], [1, 'Le dos']]`. La ligne `tel` choisit les 3 images montrées sur téléphone, où la carte est en hauteur. Pour en retirer un, supprime ses lignes `vedette` et `tel` : il reste dans la galerie.
+- **Remplacer un projet** : supprime son bloc et mets le nouveau à sa place. Les compteurs et la galerie se recalculent tout seuls.
 - **Ton e-mail et tes réseaux** se remplissent dans `adem/js/reglages.js`. Tant qu'une ligne est vide, le lien reste caché.
 - **Le personnage** est sculpté en code dans `adem/outils/sculpter.mjs` (`node adem/outils/sculpter.mjs` pour le recalculer), puis habillé et animé dans `adem/js/avatar.js`. Aucun modèle 3D ni photo importés.
 

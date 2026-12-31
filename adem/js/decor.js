@@ -38,3 +38,8 @@ export function vignette(url, w, h, zoom = 1) {
   const v = { t: null }, i = new Image(); i.crossOrigin = 'anonymous'; i.decoding = 'async'; i.src = url;
   v.fini = i.decode().then(() => { const c = document.createElement('canvas'), x = c.getContext('2d'), k = Math.max(w / i.naturalWidth, h / i.naturalHeight) * zoom; c.width = w; c.height = h; x.imageSmoothingQuality = 'high'; x.drawImage(i, (w - i.naturalWidth * k) / 2, (h - i.naturalHeight * k) / 2, i.naturalWidth * k, i.naturalHeight * k); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; v.t = t; }).catch(() => console.warn('image absente', url)); return v;
 }
+/* Une image à son format d'origine, réduite à `max` pixels de large au plus. r : largeur / hauteur */
+export function photo(url, max) {
+  const v = { t: null, r: 0 }, i = new Image(); i.crossOrigin = 'anonymous'; i.decoding = 'async'; i.src = url;
+  v.fini = i.decode().then(() => { const c = document.createElement('canvas'), x = c.getContext('2d'), k = Math.min(1, max / i.naturalWidth); c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, c.width, c.height); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; v.r = i.naturalWidth / i.naturalHeight; v.t = t; }).catch(() => console.warn('image absente', url)); return v;
+}
