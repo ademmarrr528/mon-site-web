@@ -7,19 +7,30 @@ export const PIVOT = new T.Vector3(0, -1.1, -.18);
 
 /* Déformations partagées par la peau : la bouche se ferme ou s'ouvre en sourire, puis la tête tourne et le cou suit */
 const VISAGE = /* glsl */`
-uniform vec3 uTete,uPivot; uniform float uSourire;
+uniform vec3 uTete,uPivot; uniform float uSourire;uniform vec2 uClin;
+/* paupières : la peau se referme sur l'œil (uClin.x à gauche de l'écran, uClin.y à droite), la joue remonte au clin d'œil */
+float zoneClin(vec3 p){return (p.x>0.?uClin.y:uClin.x)*smoothstep(.36,.19,length(vec2(abs(p.x)-.318,(p.y-.015)*1.12)))*step(.1,p.z);}
+vec3 cligne(vec3 p){float w=zoneClin(p),x=abs(p.x)-.318,y=.004-1.35*x*x;vec3 j=p-vec3(.36,-.27,.6);p+=max(0.,uClin.y-uClin.x)*exp(-dot(j,j)/.045)*vec3(.0,.055,.035);p.y=mix(p.y,y+(p.y-y)*.10,w);
+ float d2=x*x+p.y*p.y;p.z=mix(p.z,max(p.z,.475+sqrt(max(.0,.0830-d2))),w);return p;}
 mat3 tourne(vec3 a){float cx=cos(a.x),sx=sin(a.x),cy=cos(a.y),sy=sin(a.y),cz=cos(a.z),sz=sin(a.z);
  mat3 X=mat3(1.,0.,0.,0.,cx,sx,0.,-sx,cx),Y=mat3(cy,0.,-sy,0.,1.,0.,sy,0.,cy),Z=mat3(cz,sz,0.,-sz,cz,0.,0.,0.,1.);return Y*X*Z;}
 vec3 mimique(vec3 p){float x2=min(p.x*p.x,.16),yh=-.560+.50*x2,yb=-.700+1.85*x2,m=(yh+yb)*.5,H=max(0.,yh-yb)*.5,v=p.y-m,e=abs(v),av=smoothstep(.12,.40,p.z),f=1.-uSourire;
  float w=exp(-pow(abs(p.x)/.50,4.)-pow(abs(v)/.26,4.))*av;
  p.y-=sign(v)*f*.96*min(e,H)*exp(-pow(max(0.,e-H)/.13,2.))*av;p.y-=f*w*.62*x2;p.x*=1.-f*w*.16;
- vec2 j=vec2(abs(p.x)-.42,p.y+.30);p+=(uSourire-.8)*exp(-dot(j,j)/.040)*av*vec3(sign(p.x)*.02,.05,.03);return p;}
+ vec2 j=vec2(abs(p.x)-.42,p.y+.30);p+=(uSourire-.8)*exp(-dot(j,j)/.040)*av*vec3(sign(p.x)*.02,.05,.03);return uClin.x+uClin.y>.001?cligne(p):p;}
 float poidsTete(float y){return smoothstep(-1.75,-.90,y);}`;
 /* contours nets peints sur la peau : mêmes formules que dans outils/sculpter.mjs */
 const TRAITS = /* glsl */`
 float arc_(vec2 p,float w,float h){float r=(w*w+h*h)/(2.*h);return length(vec2(p.x,p.y-(h-r)))-r;}
 vec2 amande(vec3 o){vec2 e=vec2(abs(o.x)-.318,o.y),p=vec2(.998*e.x+.06*e.y,-.06*e.x+.998*e.y);return vec2(arc_(p,.198,.132),arc_(vec2(p.x,-p.y),.198,.090));}
-float bouche(vec2 p){return max((p.y+.560-.50*p.x*p.x)/sqrt(1.+p.x*p.x),(-.700+1.85*p.x*p.x-p.y)/sqrt(1.+13.7*p.x*p.x));}`;
+float bouche(vec2 p){return max((p.y+.560-.50*p.x*p.x)/sqrt(1.+p.x*p.x),(-.700+1.85*p.x*p.x-p.y)/sqrt(1.+13.7*p.x*p.x));}
+/* barbe légère : x = moustache (ouverte sous le nez), y = bouc (menton et mouche sous la lèvre) */
+vec2 barbe(vec3 o){float ax=abs(o.x),h=o.y-(-.560+.50*ax*ax)-.034,e=.098*(1.-pow(ax/.40,2.))+.006;
+ float m=smoothstep(-.004,.020,h)*smoothstep(e+.016,e-.030,h)*smoothstep(.385,.27,ax)*(.55+.45*smoothstep(.0,.045,ax));
+ float b=max(smoothstep(1.,.45,length(vec2(o.x/.235,(o.y+.985)/.135))),smoothstep(1.,.35,length(vec2(o.x/.066,(o.y+.825)/.075)))*.85);
+ return vec2(m,b)*smoothstep(.34,.48,o.z);}
+float poil(vec3 o,vec2 k){float ax=abs(o.x),h=o.y+.560-.50*ax*ax,s=step(0.,o.x)*31.;vec2 u=k.x>k.y?vec2(ax*(1.+h*1.2)+h*(.55+1.5*ax),h*.75):vec2(o.x/(1.3+(o.y+.95)*-1.6),o.y*.62);
+ return smoothstep(.34,.64,n3(vec3(u.x*128.+s,u.y*24.,o.z*9.)))*.62+smoothstep(.40,.68,n3(vec3(u.x*76.+s,u.y*17.,5.)))*.38;}`;
 const BRUIT = /* glsl */`float h3(vec3 p){p=fract(p*vec3(.1031,.103,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 vec3 bosse(vec3 n,float e,float k){vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);vec3 r1=cross(dy,n),r2=cross(n,dx);float d=dot(dx,r1);return normalize(abs(d)*n-k*sign(d)*(dFdx(e)*r1+dFdy(e)*r2));}`;
@@ -53,7 +64,7 @@ export function studio(rendu) {
 let cle = 0;
 export async function creerAvatar(rendu, base = '', leger = false) {
   const [man, buf] = await Promise.all([fetch(base + 'modele/adem.json').then((r) => r.json()), fetch(base + 'modele/adem.bin').then((r) => r.arrayBuffer()).then((b) => { const t = new Uint8Array(b, 0, 2); return t[0] === 31 && t[1] === 139 ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; })]);
-  const U = { uTete: { value: new T.Vector3() }, uPivot: { value: PIVOT }, uSourire: { value: 0 }, uSouffle2: { value: 0 }, uT: { value: 0 }, uInertie: { value: new T.Vector3() }, uCle: { value: new T.Vector3(-.52, .52, .72).normalize() }, uCleC: { value: new T.Color('#fff') }, uCont: { value: new T.Color('#a9c6ff') }, uCont2: { value: 1 }, uDecolle: { value: 0 } };
+  const U = { uTete: { value: new T.Vector3() }, uPivot: { value: PIVOT }, uSourire: { value: 0 }, uClin: { value: new T.Vector2() }, uSouffle2: { value: 0 }, uT: { value: 0 }, uInertie: { value: new T.Vector3() }, uCle: { value: new T.Vector3(-.52, .52, .72).normalize() }, uCleC: { value: new T.Color('#fff') }, uCont: { value: new T.Color('#a9c6ff') }, uCont2: { value: 1 } };
   const g = new T.Group(), tete = new T.Group(), corps = new T.Group(), dans = new T.Group(); g.add(corps, tete); tete.position.copy(PIVOT); tete.rotation.order = 'YXZ'; dans.position.copy(PIVOT).negate(); tete.add(dans);
   const ajoute = (m, v, f, plus = {}) => { const id = 'adem' + cle++; m.customProgramCacheKey = () => id; m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U, plus); v(s); f(s); }; return m; };
   const ombre = (m, parent, prof) => { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; if (prof) m.customDepthMaterial = ajoute(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }), (s) => prof(s, true), () => {}); parent.add(m); return m; };
@@ -62,7 +73,7 @@ export async function creerAvatar(rendu, base = '', leger = false) {
 
   /* peau */
   const vPeau = (s, prof) => { s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${VISAGE}attribute vec4 aC;varying vec4 vC;varying vec3 vO;`)
-    .replace('#include <beginnormal_vertex>', 'mat3 mT=tourne(uTete*poidsTete(position.y));vec3 objectNormal=mT*normal;')
+    .replace('#include <beginnormal_vertex>', 'mat3 mT=tourne(uTete*poidsTete(position.y));vec3 objectNormal=mT*normalize(mix(normal,vec3((position.x-sign(position.x)*.318)*1.6,position.y*1.6+.12,.27)/.27,zoneClin(position)*.85));')
     .replace('#include <begin_vertex>', `vC=aC;vO=position;${prof === true ? 'mat3 mT=tourne(uTete*poidsTete(position.y));' : ''}vec3 transformed=mT*(mimique(position)-uPivot)+uPivot;`); };
   const peau = ombre(new T.Mesh(lire(man, buf, 'peau'), ajoute(new T.MeshPhysicalMaterial({ roughness: .50, clearcoat: .12, clearcoatRoughness: .42, sheen: .45, sheenRoughness: .5, sheenColor: new T.Color('#ffb9a0') }), vPeau, (s) => {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vC;${TETE_FS}`)
@@ -70,8 +81,9 @@ export async function creerAvatar(rendu, base = '', leger = false) {
  float bo=vO.y>-1.&&vO.y<-.2?bouche(vO.xy):1.,le=exp(-pow((bo-.022)/.026,2.))*av*(vO.y<-.635+1.1*vO.x*vO.x?1.:.55)*smoothstep(.36,.24,abs(vO.x));pe=mix(pe,vec3(.64,.165,.125),le*.62);
  float cav=smoothstep(.002,-.008,bo)*av;pe=mix(pe,mix(vec3(.060,.007,.007),vec3(.40,.060,.050),smoothstep(.055,.0,vO.y-(-.700+1.85*vO.x*vO.x))),cav);
  vec2 am=amande(vO);float hz=step(.3,vO.z)*step(abs(vO.y),.3);float ci=smoothstep(.026,.014,am.x)*smoothstep(-.016,-.004,am.x)*smoothstep(.012,-.02,am.y)*hz;pe=mix(pe,vec3(.030,.014,.011),ci*.92);
- pe=mix(pe,vec3(.55,.20,.14),smoothstep(.022,.004,am.y)*smoothstep(-.014,-.002,am.y)*smoothstep(.02,-.01,am.x)*hz*.65);pe*=1.-.20*smoothstep(.022,.0,abs(am.x-.060))*smoothstep(.0,.08,vO.y)*smoothstep(.10,-.02,am.y)*av;diffuseColor.rgb=pe;`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.36,le);')
+ pe=mix(pe,vec3(.55,.20,.14),smoothstep(.022,.004,am.y)*smoothstep(-.014,-.002,am.y)*smoothstep(.02,-.01,am.x)*hz*.65);pe*=1.-.20*smoothstep(.022,.0,abs(am.x-.060))*smoothstep(.0,.08,vO.y)*smoothstep(.10,-.02,am.y)*av;
+ vec2 bb=barbe(vO);float pl=max(bb.x,bb.y),po=pl>.01?poil(vO,bb):0.;pe=mix(pe,vec3(.052,.026,.018),pl*(.21+.48*po)*smoothstep(-.004,.012,bo));diffuseColor.rgb=pe;`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.36,le),.72,pl);')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=bosse(normal,n3(vO*80.)*.5,.0006);')
       .replace('#include <aomap_fragment>', `float ao=vC.a;vec3 aoc=mix(vec3(.50,.17,.11)*.8,vec3(1.),smoothstep(0.,.92,ao));reflectedLight.indirectDiffuse*=aoc;reflectedLight.directDiffuse*=mix(vec3(1.),aoc,.4);reflectedLight.indirectSpecular*=ao*ao;reflectedLight.directSpecular*=ao;
  float nl=dot(normal,normalize((viewMatrix*vec4(uCle,0.)).xyz));reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(.42,.15,.09)*exp(-pow((nl+.02)/.42,2.))*uCleC*ao*(1.-cav);reflectedLight.directDiffuse*=1.-cav*.55;reflectedLight.directSpecular*=1.-cav;reflectedLight.indirectSpecular*=1.-cav;
@@ -108,6 +120,9 @@ export async function creerAvatar(rendu, base = '', leger = false) {
   mCil.side = 2; const cils = [];
   for (const s of [-1, 1]) { const o = new T.Group(); o.position.set(s * ox, oy, oz); dans.add(o); const e = new T.Mesh(gOeil, mOeil); o.add(e); yeux.push(e); const h = new T.Mesh(gP, mPaup), b = new T.Mesh(gP, mPaup), c = cil(s); o.add(h, b, c); hauts.push(h); bas.push(b); cils.push(c); }
 
+  /* œil fermé : un trait épais, effilé vers le nez */
+  const fermes = [-1, 1].map((s) => { const pt = Array.from({ length: 15 }, (_, i) => { const x = mix(-.205, .215, i / 14), y = .010 - 1.25 * x * x; return new T.Vector3(s * (ox + x), oy + y, oz + Math.sqrt(.0905 - x * x - y * y)); }), c = new T.CatmullRomCurve3(pt), n = 40, r = 8, G = new T.TubeGeometry(c, n, .0165, r), p = G.attributes.position, o = new T.Vector3(); for (let i = 0; i <= n; i++) { const t = i / n, k = Math.sin(Math.PI * Math.min(1, .08 + t * .80)) ** .8 * (.55 + .65 * t); c.getPointAt(t, o); for (let j = 0; j <= r; j++) { const q = i * (r + 1) + j; p.setXYZ(q, mix(o.x, p.getX(q), k), mix(o.y, p.getY(q), k), mix(o.z, p.getZ(q), k)); } } const m = new T.Mesh(G, mCil); m.visible = false; dans.add(m); return m; });
+
   /* hoodie molletonné, cordons et embouts */
   const SOUF = 'position+vec3(0.,.35,1.)*uSouffle2*.020*smoothstep(-1.9,-2.9,position.y)-vec3(0.,3.*smoothstep(-3.93,-4.03,position.y),0.)', vVeste = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aC;uniform float uSouffle2;varying float vA;varying vec3 vO;').replace('#include <begin_vertex>', `vA=aC.a;vO=position;vec3 transformed=${SOUF};`); };
   const habit = new T.Group(); corps.add(habit);
@@ -126,28 +141,26 @@ export async function creerAvatar(rendu, base = '', leger = false) {
   await document.fonts?.load('800 60px "Inter Tight"').catch(() => {});
   const atlas = new T.CanvasTexture(dessinerAtlas(liste, COL)), colle = new Float32Array(NS).fill(1); atlas.colorSpace = T.SRGBColorSpace; atlas.anisotropy = 8;
   const deco = new T.Mesh(gd, ajoute(new T.MeshPhysicalMaterial({ map: atlas, transparent: true, alphaTest: .35, roughness: .46, clearcoat: .35, clearcoatRoughness: .3, side: 2 }), (s) => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 aS;attribute vec3 aN;uniform float uColle[${NS}],uSouffle2,uDecolle;`)
-      .replace('#include <begin_vertex>', `float k=uColle[int(aS.w+.5)];vec3 q=position-aS.xyz;float e=1.-clamp(k,0.,1.),an=e*2.4;q=q*cos(an)+cross(aN,q)*sin(an)+aN*dot(aN,q)*(1.-cos(an));q*=mix(1.9,1.,clamp(k,0.,1.))*step(.002,k)*max(k,1.);vec3 transformed=aS.xyz+q+aN*(e*1.3+uDecolle*.55)+vec3(0.,.35,1.)*uSouffle2*.020*smoothstep(-1.9,-2.9,aS.y);`);
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 aS;attribute vec3 aN;uniform float uColle[${NS}],uSouffle2;`)
+      .replace('#include <begin_vertex>', `float k=uColle[int(aS.w+.5)];vec3 q=position-aS.xyz;float e=1.-clamp(k,0.,1.),an=e*2.4;q=q*cos(an)+cross(aN,q)*sin(an)+aN*dot(aN,q)*(1.-cos(an));q*=mix(1.9,1.,clamp(k,0.,1.))*step(.002,k)*max(k,1.);vec3 transformed=aS.xyz+q+aN*(e*1.3)+vec3(0.,.35,1.)*uSouffle2*.020*smoothstep(-1.9,-2.9,aS.y);`);
   }, () => {}, { uColle: { value: colle } })); deco.frustumCulled = false; deco.renderOrder = 2; deco.receiveShadow = true; habit.add(deco);
 
   /* ----- animation ----- */
   const E = { rx: 0, ry: 0, rz: 0, gx: 0, gy: 0, sour: 0, sc: 0 }, vit = new T.Vector3(), av = new T.Vector3(), der = new T.Vector3(), res = new T.Vector3(), resV = new T.Vector3(); let prochain = 2, clin = -1, dbl = false, premier = true;
-  /* o : regard {x,y} de -1 à 1, tete (part du regard suivie), sourire 0→1, sourcil −1→1, lacet (rotation globale déjà appliquée, pour l'inertie), vy (vitesse de défilement) */
+  /* o : clin (clin d'œil, 0→1), fixe (ne cligne plus), regard {x,y} de -1 à 1, tete (part du regard suivie), sourire 0→1, sourcil −1→1, lacet (rotation globale déjà appliquée, pour l'inertie), vy (vitesse de défilement) */
   function maj(t, dt, o) {
     const a = 1 - Math.exp(-dt * 4.5), b = 1 - Math.exp(-dt * 11), rg = o.regard;
     E.ry = mix(E.ry, rg.x * .50 * o.tete + (o.ry || 0), a); E.rx = mix(E.rx, rg.y * .24 * o.tete + (o.rx || 0) + Math.sin(t * .9) * .008, a); E.rz = mix(E.rz, -rg.x * .06 * o.tete + (o.rz || 0) + Math.sin(t * .6) * .010, a);
     U.uTete.value.set(E.rx, E.ry, E.rz); tete.rotation.set(E.rx, E.ry, E.rz);
     E.gx = mix(E.gx, borne(rg.x * .55 + (o.gx || 0), -.6, .6), b); E.gy = mix(E.gy, borne(rg.y * .32 + (o.gy || 0), -.3, .32), b); yeux.forEach((e, i) => e.rotation.set(E.gy, E.gx + (i ? -.04 : .04), 0));
-    if (t > prochain) { clin = 0; prochain = t + (dbl ? .28 : 2.2 + Math.random() * 3.6); dbl = !dbl && Math.random() < .2; } let f = 0; if (clin >= 0) { clin += dt / .19; f = clin < 1 ? Math.sin(Math.PI * borne(clin)) : 0; if (clin >= 1) clin = -1; } f = Math.max(f, o.ferme || 0);
-    E.sour = mix(E.sour, o.sourire ?? 0, a); E.sc = mix(E.sc, o.sourcil || 0, a); U.uSourire.value = E.sour;
-    const pl = borne(f + Math.max(0, E.gy) * .55 - Math.max(0, E.sc) * .06); hauts.forEach((h) => { h.rotation.x = mix(-.72, .36, pl); }); cils.forEach((h) => { h.rotation.x = mix(0, .88, pl); }); bas.forEach((h) => { h.rotation.x = Math.PI + mix(.50 - E.sour * .05, -.26, f); });
-    sourcils.forEach((m, i) => { const s = i ? 1 : -1; m.position.y = E.sc * .045 - f * .012; m.rotation.z = s * .05 * Math.min(0, E.sc); });
+    if (t > prochain) { clin = 0; prochain = t + (dbl ? .28 : 2.2 + Math.random() * 3.6); dbl = !dbl && Math.random() < .2; } let f = 0; if (clin >= 0) { clin += dt / .19; f = clin < 1 ? Math.sin(Math.PI * borne(clin)) : 0; if (clin >= 1) clin = -1; } f = o.fixe ? 0 : Math.max(f, o.ferme || 0); const cl = o.clin || 0, fs = [f, Math.max(f, cl)];
+    E.sour = mix(E.sour, o.sourire ?? 0, a); E.sc = mix(E.sc, o.sourcil || 0, a); U.uSourire.value = E.sour; U.uClin.value.set(fs[0], fs[1]); fs.forEach((v, i) => { cils[i].visible = v < .45; fermes[i].visible = v > .8; });
+    const pl = fs.map((v) => borne(v + Math.max(0, E.gy) * .55 - Math.max(0, E.sc) * .06)); hauts.forEach((h, i) => { h.rotation.x = mix(-.72, .36, pl[i]); }); cils.forEach((h, i) => { h.rotation.x = mix(0, .88, pl[i]); }); bas.forEach((h, i) => { h.rotation.x = Math.PI + mix(.50 - E.sour * .05, -.26, fs[i]); });
+    sourcils.forEach((m, i) => { const s = i ? 1 : -1; m.position.y = E.sc * .045 - f * .012 + (i ? -.055 : .035) * cl; m.rotation.z = s * .05 * Math.min(0, E.sc) - (i ? .06 * cl : 0); });
     der.set(E.ry + (o.lacet || 0), E.rx, E.rz); if (premier) { av.copy(der); premier = false; } vit.subVectors(der, av).divideScalar(Math.max(dt, .001)); av.copy(der);
     const n = Math.min(4, Math.ceil(dt / .012)), h = Math.min(dt, .05) / n; for (let i = 0; i < n; i++) { resV.x += (-res.x * 130 - resV.x * 9 - vit.x * 3.2) * h; resV.y += (-res.y * 130 - resV.y * 9 + vit.y * 2 + (o.vy || 0) * 2.2) * h; res.addScaledVector(resV, h); } U.uInertie.value.set(borne(res.x, -.14, .14), borne(res.y, -.12, .12), 0);
     U.uT.value = t; U.uSouffle2.value = .5 + .5 * Math.sin(t * 1.15);
   }
-  /* vue éclatée : 0 = assemblé, 1 = en pièces */
-  function eclater(k) { boucles.position.y = calotte.position.y = k * .95; habit.position.y = -k * .72; sourcils.forEach((m) => { m.position.z = k * .30; }); U.uDecolle.value = k; }
   const L = { cle: new T.DirectionalLight('#fff1e2', 2.9), contre: new T.DirectionalLight('#b9d0ff', 1.8) }; L.cle.position.copy(U.uCle.value).multiplyScalar(9); L.contre.position.set(6, 3.5, -5); L.cle.castShadow = true; L.cle.shadow.mapSize.set(1536, 1536); const sc = L.cle.shadow.camera; sc.left = -2.4; sc.right = 2.4; sc.top = 2.4; sc.bottom = -3.2; sc.near = 4; sc.far = 14; L.cle.shadow.bias = -.0006; L.cle.shadow.normalBias = .022; L.cle.shadow.radius = 14; L.cle.shadow.intensity = .5; boucles.receiveShadow = false; if (leger) L.cle.castShadow = false; g.add(L.cle, L.cle.target, L.contre, L.contre.target);
-  return { g, tete, dans, U, maj, eclater, colle, stickers: liste, lumieres: L, man, boucles };
+  return { g, tete, dans, U, maj, yeux, colle, stickers: liste, lumieres: L, man, boucles };
 }

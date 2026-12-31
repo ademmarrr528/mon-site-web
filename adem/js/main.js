@@ -7,6 +7,8 @@ import * as T from 'three';
 import { LETTRES } from './logo.js';
 import { U, GLSL, bruitFractal, objectif } from './decor.js';
 import { creerAvatar, studio } from './avatar.js';
+import { creerPanneau, RATIO } from './panneau.js';
+import { creerGalerie } from './galerie.js';
 import { jouerIntro } from './intro.js';
 import { vent } from './vent.js';
 import { CONTACT } from './reglages.js';
@@ -18,27 +20,25 @@ const RACINE = document.documentElement.dataset.racine ?? '../', chemin = (p) =>
 history.scrollRestoration = 'manual';
 
 /* ---------- 1. Contenus tirés de js/projets.js ----------
-   P : tous les projets, les vrais d'abord   V : les vrais (en orbite)   les fictifs vont sur le mur */
-const P = [...window.PROJETS].sort((a, b) => !!b.reel - !!a.reel), V = P.filter((p) => p.reel), NP = V.length, NF = P.length - NP, PAS = .73, deux = (n) => String(n).padStart(2, '0'), sur = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+   P : tous les projets, les vrais d'abord   V : les vedettes, présentées une par une sur le panneau, en trois vues chacune */
+const deux = (n) => String(n).padStart(2, '0'), sur = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const P = [...window.PROJETS].sort((a, b) => !!b.reel - !!a.reel), NR = P.filter((p) => p.reel).length, NF = P.length - NR, V = P.filter((p) => p.vedette?.length), NV = V.length, NQ = NV * 3, DEB = .35, PAS = .68;
+const VUES = V.flatMap((p) => [0, 1, 2].map((k) => { const [i, l] = p.vedette[k % p.vedette.length]; return { url: chemin(p.galerie[i].image), l, zoom: p.zoom || 1 }; }));
 const lum = (h) => { const c = new T.Color(h); return .2126 * c.r + .7152 * c.g + .0722 * c.b; }, contraste = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
 P.forEach((p) => { p.e = contraste(p.couleur, p.encre) >= 4.5 ? p.encre : contraste(p.couleur, '#ffffff') > contraste(p.couleur, '#0b0b0c') ? '#ffffff' : '#0b0b0c'; });
-const infos = (p) => sur([p.reel ? (p.client === p.titre ? '' : p.client) : 'Projet fictif', p.type, p.annee].filter(Boolean).join(' · ')), debut = (t) => (t.match(/^.*?[.!?](?=\s[A-ZÀ-Ý«]|$)/s) || [t])[0];
-$('#projets').style.height = (1.8 + (NP - 1) * PAS) * 100 + 'vh';
-$('#fiches').innerHTML = V.map((p, i) => `<article class="pj${p.titre.length > 18 ? ' long' : ''}" style="--c:${p.couleur};--e:${p.e}"><p class="kick">${infos(p)}</p><h2>${sur(p.titre)}</h2><p>${sur(debut(p.description))}</p><button class="btn" type="button" data-ouvre="${i}">Voir le projet</button></article>`).join('');
+const infos = (p) => sur([p.reel ? (p.client === p.titre ? '' : p.client) : 'Projet fictif', p.type, p.annee].filter(Boolean).join(' · ')), debut = (t) => (t.match(/.*?[.!?](?=\s[A-ZÀ-Ý«]|$)/gs) || [t]).slice(0, 2).join('');
+$('#projets').style.height = (DEB + (NQ - 1) * PAS + 1.35) * 100 + 'vh';
+$('#fiches').innerHTML = V.map((p) => `<article class="pj${p.titre.length > 18 ? ' long' : ''}" style="--c:${p.couleur};--e:${p.e}"><p class="kick">${infos(p)}</p><h2>${sur(p.titre)}</h2><p>${sur(debut(p.description))}</p><button class="btn" type="button" data-ouvre="${P.indexOf(p)}">Voir le projet</button></article>`).join('');
 const groupe = (t, n, s) => `<li class="groupe"><h3>${t} <sup>${n}</sup></h3><p>${s}</p></li>`;
-$('#lignes').innerHTML = P.map((p, i) => (i === 0 && NP ? groupe('Mes projets', NP, 'Clients, stage, école et projets personnels.') : i === NP ? groupe('Projets fictifs', NF, "Clients inventés, pour m'entraîner.") : '') + `<li><button type="button" data-ouvre="${i}" style="--c:${p.couleur};--e:${p.e}"><small>${deux(i + 1)}</small><b>${sur(p.titre)}</b><small>${sur(p.reel ? p.client : 'Projet fictif')}</small><small>${sur(p.type)}</small><small>${p.annee}</small></button></li>`).join('');
-$('#apercu').innerHTML = P.map((p) => `<img data-src="${chemin(p.image)}" alt=""${p.reel ? '' : ' class="large"'}>`).join(''); $('#tot').textContent = deux(NP); $('#nl').textContent = P.length;
-/* le mur : trois rangées qui défilent, chacune répétée trois fois pour boucler sans trou */
-$('#nf').textContent = NF; if (!NF) $('#mur').hidden = true;
-$('#rangs').innerHTML = [0, 1, 2].map((r) => `<div class="rang">${P.map((p, i) => (p.reel || i % 3 !== r ? '' : `<button type="button" tabindex="-1" data-ouvre="${i}"><img data-src="${chemin(p.image)}" alt="" width="1200" height="800" decoding="async"><span>${sur(p.titre)}</span></button>`)).join('').repeat(3)}</div>`).join('');
+$('#lignes').innerHTML = P.map((p, i) => (i === 0 && NR ? groupe('Mes projets', NR, 'Clients, stage, école et projets personnels.') : i === NR ? groupe('Projets fictifs', NF, "Clients inventés, pour m'entraîner.") : '') + `<li><button type="button" data-ouvre="${i}" style="--c:${p.couleur};--e:${p.e}"><small>${deux(i + 1)}</small><b>${sur(p.titre)}</b><small>${sur(p.reel ? p.client : 'Projet fictif')}</small><small>${sur(p.type)}</small><small>${p.annee}</small></button></li>`).join('');
+$('#apercu').innerHTML = P.map((p) => `<img data-src="${chemin(p.image)}" alt=""${p.reel ? '' : ' class="large"'}>`).join(''); $('#tot').textContent = deux(NV); $('#nl').textContent = P.length; $('#reste').textContent = P.length - NV; $('#nv').textContent = NR; $('#nf').textContent = NF;
 $('#mots').innerHTML = $('#mots').textContent.trim().split(' ').map((m) => `<span${/transformer|idée|image/.test(m) ? ' class="v"' : ''}>${m}</span>`).join(' ');
 { const m = ['Affiches', 'Bannières', 'Édition', 'Identité', 'Motion', 'Print', 'Web']; $('#b1').textContent = (m.join(' · ') + ' · ').repeat(4); $('#b2').textContent = ([...m].reverse().join(' · ') + ' · ').repeat(4); }
-{ let d = ''; for (let i = 0; i <= 192; i++) { const a = i / 192 * Math.PI * 2, r = 45 + 5 * Math.abs(Math.cos(a * 8)) ** .6; d += (i ? 'L' : 'M') + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1); } $('#macaron').setAttribute('d', d + 'Z'); }
 $('#reseaux').innerHTML = Object.entries(CONTACT).filter(([k, v]) => v && k !== 'email').map(([k, v]) => `<a href="${sur(v)}" rel="noopener" target="_blank">${k[0].toUpperCase() + k.slice(1)}</a>`).join('');
 
 /* ---------- 2. Scènes ---------- */
 const cv = $('#scene'); let rendu;
-try { rendu = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); } catch { document.documentElement.classList.remove('js'); $('#intro')?.remove(); $$('.pas li,.pj').forEach((e) => { e.style.cssText = 'position:static;visibility:visible;transform:none'; }); throw new Error('WebGL indisponible : page affichée sans 3D'); }
+try { rendu = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); } catch { document.documentElement.classList.remove('js'); $('#intro')?.remove(); $('#galerie').replaceChildren($('#index .liste')); $('#vue').remove(); $$('.pas li,.pj').forEach((e) => { e.style.cssText = 'position:static;visibility:visible;transform:none'; }); throw new Error('WebGL indisponible : page affichée sans 3D'); }
 rendu.autoClear = false; rendu.toneMapping = T.NeutralToneMapping; rendu.toneMappingExposure = 1.1; rendu.shadowMap.enabled = !leger;
 let W, H, AS, DPR = Math.min(devicePixelRatio, leger ? 1.5 : 1.75);
 const VH = 10, cam = new T.PerspectiveCamera(24, 1, 4, 60); cam.position.z = VH / 2 / Math.tan(12 * Math.PI / 180);
@@ -74,28 +74,27 @@ prod.environment = studio(rendu); let A = null; const etui = new T.Group(); prod
 const charge = creerAvatar(rendu, '', leger).then((a) => { A = a; etui.add(a.g); a.colle.fill(0); PATCH = Object.fromEntries(a.stickers.map((s, i) => [s.nom, { ...s, i, v: 0, k: 0 }])); taille(); rendu.compile(prod, cam); }); let PATCH = null;
 charge.then(() => images).then(() => prets());
 
-/* affiches en orbite */
-const gA = new T.PlaneGeometry(2, 3, 20, 1), orbite = V.map((p, i) => { const t = ch.load(chemin(p.image)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
-  const u = { tI: { value: t }, uC: { value: new T.Color(p.couleur) }, uB: { value: 0 }, uO: { value: 0 }, uL: { value: 1 }, uS: { value: 0 } };
-  const m = new T.Mesh(gA, new T.ShaderMaterial({ uniforms: u, side: 2, transparent: true, toneMapped: false, vertexShader: 'varying vec2 v;uniform float uB;void main(){v=uv;vec3 p=position;p.z-=uB*p.x*p.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
-    fragmentShader: 'varying vec2 v;uniform sampler2D tI;uniform vec3 uC;uniform float uO,uL,uS;void main(){vec2 q=abs(v-.5)*vec2(2.,3.)-vec2(1.,1.5)+.07;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.07,a=smoothstep(.006,-.006,d)*uO;if(a<.01)discard;vec3 c=texture2D(tI,(v-.5)*(1.-uS*.05)+.5).rgb;c*=uL;c+=uC*smoothstep(-.03,-.004,d)*.25;gl_FragColor=vec4(c,a);\n#include <colorspace_fragment>\n}' }));
-  m.visible = false; m.userData.i = i; prod.add(m); return { m, u }; });
+/* le panneau des vedettes, puis la galerie dans l'œil */
+const pan = creerPanneau(VUES, leger), gal = creerGalerie(P, chemin, cam.position.z), SZ = 1.4, KZ = (cam.position.z + SZ) / cam.position.z; pan.g.visible = false; prod.add(pan.g);
 
-/* mondes : 0 accueil, 1 parcours, puis un par vrai projet, puis le mur, terrains et contact */
-const MONDES = [{ t: 0, cont: '#a9c6ff', cle: '#fff0de' }, { t: 1, cont: '#ff9fb8', cle: '#ffe6da' }, ...V.map((p) => { const c = new T.Color(p.couleur), h = {}; c.getHSL(h); const v = new T.Color().setHSL(h.h, Math.min(1, h.s * 1.05), borne(h.l, .30, .62)); return { t: 0, c: v, cont: '#' + v.clone().lerp(new T.Color('#fff'), .25).getHexString(), cle: '#fff3e6' }; }), { t: 1, cont: '#ff9fb8', cle: '#ffe6da' }, { t: 2, cont: '#dcefc6', cle: '#fffaf0' }, { t: 0, cont: '#a9c6ff', cle: '#fff0de' }];
-const M_MUR = NP + 2, M_TERR = NP + 3, M_FIN = NP + 4; MONDES.forEach((m) => { m.cont = new T.Color(m.cont); m.cle = new T.Color(m.cle); });
+/* mondes : 0 accueil, 1 parcours, puis un par vedette, puis la vallée verte du clin d'œil et le contact */
+const MONDES = [{ t: 0, cont: '#a9c6ff', cle: '#fff0de' }, { t: 1, cont: '#ff9fb8', cle: '#ffe6da' }, ...V.map((p) => { const c = new T.Color(p.couleur), h = {}; c.getHSL(h); const v = new T.Color().setHSL(h.h, Math.min(1, h.s * 1.05), borne(h.l, .30, .62)); return { t: 0, c: v, cont: '#' + v.clone().lerp(new T.Color('#fff'), .25).getHexString(), cle: '#fff3e6' }; }), { t: 2, cont: '#dcefc6', cle: '#fffaf0' }, { t: 0, cont: '#a9c6ff', cle: '#fff0de' }];
+const M_PLUS = NV + 2, M_FIN = NV + 3; MONDES.forEach((m) => { m.cont = new T.Color(m.cont); m.cle = new T.Color(m.cle); });
 
 /* ---------- 3. Parcours ----------
    Chaque étape : section, avancée en hauteurs d'écran, puis ce qui change (le reste garde sa valeur).
    x,y : place à l'écran (-1..1)   h : taille (part d'écran par unité)   fx,fy,fz : le point du corps placé en x,y
    ry,rx : rotations   sui : part du regard suivie   lx,ly : regard imposé   sr : sourire   sc : sourcils
-   mo : monde   so : assombrir   la,ec : lettres   ro,av,vo : rochers, premier plan, brume   fl : flou   ex : vue éclatée   or,po : affiches */
-let pistes = {}, haut = {}; const SECTIONS = ['top', 'definition', 'parcours', 'projets', 'mur', 'liste', 'terrains', 'contact'];
+   mo : monde   so : assombrir   la,ec : lettres   ro,av,vo : rochers, premier plan, brume   fl : flou
+   pa,vu : panneau (0 caché, 1 en place) et vue affichée   oe : 1 = la pupille est calée en x,y (pour plonger dedans) */
+const PUPILLE = .061; let pistes = {}, haut = {}; const SECTIONS = ['top', 'definition', 'parcours', 'projets', 'plus', 'galerie', 'contact'];
 function parcours() {
   const m = mob(), d = (a, b) => (m ? b : a), c = (n) => (PATCH ? PATCH[n].c : [0, -2.6, .7]), ph = $('.phrase').getBoundingClientRect().top + scrollY;
   const patch = (n, h, x, y, ry) => { const p = c(n); return { fx: p[0], fy: p[1], fz: p[2], h, x, y, ry, rx: .02 }; }, tete = { fx: 0, fy: -.15, fz: 0 };
+  /* taille à laquelle la pupille remplit l'écran ; place de l'œil pour que le visage soit centré en 0 */
+  const hP = 1.08 * Math.hypot(W, H) / 2 / (PUPILLE * H), oeil = { fx: -.318, fy: 0, fz: .72 }, ox = (h) => -.636 * h / AS;
   const E = [
-    ['top', 0, { x: 0, y: d(.12, -.02), h: d(.205, .135), ...tete, ry: 0, rx: 0, sui: 1, lx: 0, ly: 0, sr: .85, sc: 0, mo: 0, so: 0, la: 1, ec: 0, ro: 1, av: 1, vo: .7, fl: 0, ex: 0, or: 0, po: 0 }],
+    ['top', 0, { x: 0, y: d(.12, -.02), h: d(.205, .135), ...tete, ry: 0, rx: 0, sui: 1, lx: 0, ly: 0, sr: .85, sc: 0, mo: 0, so: 0, la: 1, ec: 0, ro: 1, av: 1, vo: .7, fl: 0, pa: 0, vu: 0, oe: 0 }],
     ['top', .55, { ec: .25, h: d(.23, .15) }], ['top', 1.15, { la: 0, ec: 1.1, av: 0, sr: .5, ry: .5 }],
     ['definition', 0, { x: d(.44, .1), y: d(.10, .40), h: d(.255, .155), ry: d(-.42, -.2), lx: d(-.55, -.1), ly: d(0, .5), so: .35, ro: .6, sr: .25 }], ['definition', 1.4, { ry: d(-.28, .1), h: d(.275, .16), sr: .95, sc: .6 }],
     ['parcours', -.35, { x: d(.42, 0), y: .1, h: d(.27, .18), so: d(.40, .55), ro: 0, sr: .5, sc: 0, lx: 0, ly: .3, mo: 0, sui: .3 }],
@@ -105,130 +104,152 @@ function parcours() {
     ['parcours', 3.70, { fx: 0, fy: -2.85, fz: .7, h: d(.36, .27), x: d(.44, 0), y: d(-.10, .30), ry: .30, fl: .5, vo: d(.7, 1) }], ['parcours', 4.30, { ry: -.22 }],
     ['parcours', 4.80, { ...tete, x: d(.42, 0), y: d(.12, .42), h: d(.30, .20), ry: -.10, rx: 0, sr: 1, sc: 1, sui: .8, ly: 0, fl: 0, vo: .5 }], ['parcours', 5.4, { ry: .05 }],
     ['phrase', -.1, { x: d(.54, 0), y: d(-.44, -.62), h: d(.27, .17), sr: .7, sc: 0, so: .25, ro: .8, vo: d(.8, .3) }], ['phrase', .6, { y: d(-.22, -.46), ry: -.25, sui: 1 }],
-    ['projets', -.25, { mo: 1, or: 0, po: 0 }], ['projets', .25, { mo: 2, x: d(.10, 0), y: d(.13, .42), h: d(.178, .118), ry: .10, or: 1, so: .30, ro: .5, vo: .7, sui: .45, lx: d(.45, .1), sr: .8, po: 0 }],
-    ['projets', .45, { po: 0 }], ['projets', .45 + (NP - 1) * PAS, { po: NP - 1, mo: NP + 1 }],
-    ['mur', -.8, { or: 1, mo: NP + 1 }], ['mur', -.1, { or: 0, mo: M_MUR, ...tete, x: 0, y: d(-.62, -.24), h: d(.172, .125), ry: -.25, rx: -.24, so: .72, ro: .5, vo: d(.35, .5), sui: .3, lx: 0, ly: -1, sr: .9, sc: .6 }], ['mur', 1.6, { ry: .25, rx: -.28, sr: 1 }],
-    ['liste', .9, { mo: M_MUR }], ['liste', .91, { rx: 0, ly: 0, sc: 0, mo: M_TERR, po: NP - 1, x: 0, y: .06, h: d(.16, .125), fx: 0, fy: -1.0, fz: 0, ry: -.5, so: 0, ro: 1, vo: .75, lx: 0, sui: .8, sr: .7 }],
-    ['terrains', -.2, { ex: 0, ry: -.4 }], ['terrains', .25, { ex: 0 }], ['terrains', 1.15, { ex: 1, ry: .1, h: d(.150, .104), y: d(.03, -.10) }], ['terrains', 2.45, { ex: 1, ry: .35, sui: .8 }],
-    ['terrains', 3.0, { ex: 0, ry: 0, mo: M_TERR }], ['contact', -.35, { mo: M_TERR }],
-    ['contact', .25, { mo: M_FIN, ...tete, x: 0, y: d(-.02, -.02), h: d(.19, .125), la: 1, ec: .5, av: 1, vo: .7, sr: .8, sc: .3, sui: 1, so: 0 }], ['contact', 1.3, { y: d(.08, -.02), ec: 0, h: d(.205, .135), sr: 1, sc: .5 }],
+    ['projets', -.25, { mo: 1, pa: 0 }], ['projets', .2, { mo: 2, ...tete, x: d(.67, 0), y: d(-.70, -.20), h: d(.100, .090), ry: d(-.18, 0), rx: 0, pa: 1, so: .36, ro: .5, vo: d(.22, .5), sui: .5, lx: d(-.1, 0), ly: 0, sr: .8, sc: 0 }],
+    ['projets', DEB, { vu: 0 }], ['projets', DEB + (NQ - 1) * PAS, { vu: NQ - 1, mo: NV + 1 }], ['plus', -.95, { mo: NV + 1, pa: 1 }],
+    ['plus', -.1, { pa: 0, mo: M_PLUS, oe: 1, ...oeil, h: d(.30, .17), x: d(.44, 0) + ox(d(.30, .17)), y: d(.02, -.34), ry: d(-.12, 0), so: 0, ro: 1, vo: .6, sui: .55, lx: 0, sr: .9, sc: .3 }],
+    ['plus', .95, { h: d(.31, .175) }], ['plus', 1.2, { sui: 0, sr: 1 }], ['plus', 2.35, { x: 0, y: 0, h: hP, ry: 0, vo: 0, ro: 0, sc: .1 }],
+    ['galerie', 1, { mo: M_PLUS }], ['galerie', 1.01, { mo: M_FIN, la: 1, ec: .5 }], ['galerie', 2.35, { h: hP, x: 0, y: 0, vo: 0, ro: 0 }],
+    ['contact', -.05, { h: d(.30, .17), x: ox(d(.30, .17)), y: d(.0, .06), ro: 1, vo: .5, sr: .9, sc: .3, sui: .4 }],
+    ['contact', .4, { oe: 0, ...tete, x: 0, y: d(-.02, -.02), h: d(.19, .125), la: 1, ec: .5, av: 1, vo: .7, sr: .8, sui: 1 }], ['contact', 1.3, { y: d(.08, -.02), ec: 0, h: d(.205, .135), sr: 1, sc: .5 }],
   ];
   haut = { phrase: ph }; for (const id of SECTIONS) haut[id] = document.getElementById(id).getBoundingClientRect().top + scrollY;
   pistes = {}; const v0 = {}; for (const [id, f, v] of E) { Object.assign(v0, v); const y = haut[id] + f * H; for (const k in v0) (pistes[k] ||= []).push([y, v0[k]]); }
   for (const k in pistes) for (let i = 1; i < pistes[k].length; i++) if (pistes[k][i][0] < pistes[k][i - 1][0]) pistes[k][i][0] = pistes[k][i - 1][0] + .01;
 }
-const LIN = { po: 1 }; let y = 0, vy = 0, der = 0;
-const lire = (k) => { const p = pistes[k]; if (y <= p[0][0]) return p[0][1]; for (let i = 1; i < p.length; i++) if (y < p[i][0]) { const a = p[i - 1], b = p[i], t = (y - a[0]) / (b[0] - a[0]); return mix(a[1], b[1], LIN[k] ? t : doux(t)); } return p[p.length - 1][1]; };
+const LIN = { vu: 1 }; let y = 0, vy = 0, der = 0;
+const lire = (k) => { const p = pistes[k]; if (y <= p[0][0]) return p[0][1]; for (let i = 1; i < p.length; i++) if (y < p[i][0]) { const a = p[i - 1], b = p[i], t = (y - a[0]) / (b[0] - a[0]); return k === 'h' ? Math.exp(mix(Math.log(a[1]), Math.log(b[1]), doux(t))) : mix(a[1], b[1], LIN[k] ? t : doux(t)); } return p[p.length - 1][1]; };
 function taille() {
-  W = innerWidth; H = cv.clientHeight || innerHeight; AS = W / H; rendu.setPixelRatio(DPR); rendu.setSize(W, H, false); cam.aspect = AS; cam.updateProjectionMatrix(); U.uR.value.set(W * DPR, H * DPR); cible?.dispose(); cible = null; parcours();
+  W = innerWidth; H = cv.clientHeight || innerHeight; AS = W / H; rendu.setPixelRatio(DPR); rendu.setSize(W, H, false); cam.aspect = AS; cam.updateProjectionMatrix(); U.uR.value.set(W * DPR, H * DPR); cible?.dispose(); cible = null; parcours(); gal.ranger(AS);
+  // place du panneau : à droite sur grand écran, en haut sur téléphone ; la légende se cale dessous
+  const m = mob(), hp = m ? Math.min(3.7, .93 * AS * 10 / RATIO) : Math.min(6.1, .545 * AS * 10 / RATIO), lp = hp * RATIO; PL = { x: m ? 0 : AS * 5 * .93 - lp / 2, y: 5 - (m ? .95 : 1.1) - hp / 2, s: hp / 2 }; const px = H / 10, st = $('#projets').style;
+  st.setProperty('--pg', W / 2 + (PL.x - lp / 2) * px + 'px'); st.setProperty('--pb', H / 2 - (PL.y - hp / 2) * px + 'px'); st.setProperty('--pl', lp * px + 'px'); st.setProperty('--ph', H / 2 - (PL.y + hp / 2) * px + 'px');
   voile.material.uniforms.uHt.value = mob() ? .46 : .27; const lw = Math.max(1, AS / 1.05); avant.forEach((a) => { a.w = lw; a.h = lw * .35; });
 }
 
 /* ---------- 4. Boucle ---------- */
-let entree = 0, lettresVues = false, ouvert = false, ficheOuverte = false, actif = 0, survole = -1; const v3 = new T.Vector3(), rayon = new T.Raycaster(), v2 = new T.Vector2();
-const jauge = $('.jauge i'), nav = $('.nav'), mots = $$('#mots span'), etapes = $$('#pas li'), crans = $$('#crans li'), fiches = $$('.pj'), num = $('#num'), barre = $('.proj__n i'), b1 = $('#b1'), b2 = $('#b2'), legendes = $$('#pieces li').map((e) => ({ e, n: e.dataset.p })), traits = $('#traits'), mur = $('#rangs'), rangs = $$('.rang'), ap = $('#apercu'), vues = [...ap.children];
-legendes.forEach((l) => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = '<path pathLength="1"/><circle r="3.5"/>'; traits.append(g); l.t = g.firstChild; l.r = g.lastChild; });
+let PL = { x: 0, y: 0, s: 3 }, entree = 0, lettresVues = false, ouvert = false, couvert = false, survole = false, rayonP = 0, plein = false, clinT = 9, clinP = 0; const v3 = new T.Vector3(), rayon = new T.Raycaster(), v2 = new T.Vector2();
+const jauge = $('.jauge i'), nav = $('.nav'), mots = $$('#mots span'), etapes = $$('#pas li'), crans = $$('#crans li'), fiches = $$('.pj'), num = $('#num'), barre = $('.proj__n i'), vueE = $('#vue'), leg = $('#leg'), pips = $$('.proj__p i'), plusT = $('#plus-t'), galT = $('#gal-t'), finT = $('#contact .colle'), etiq = $('#etiq'), eclat = $('#eclat'), b1 = $('#b1'), b2 = $('#b2'), ap = $('#apercu'), vues = [...ap.children];
 const classe = (l, i) => l.forEach((e, k) => { e.classList.toggle('on', k === i); e.classList.toggle('suit', k > i); });
-const palier = (p) => { const i = Math.floor(p), f = p - i; return i + pas(.26, .78, f); };
+const palier = (p) => { const i = Math.floor(p), f = p - i; return i + pas(.28, .80, f); };
+/* attitude du personnage devant chaque vedette */
+const POSES = [{ sr: .85, sc: .3, rz: .05 }, { sr: .6, sc: .1, rz: -.07 }, { sr: .7, sc: -.7, rz: .04 }, { sr: 1, sc: .9, rz: -.05 }, { sr: 1, sc: .5, rz: .09 }];
+const clin = () => { clinT = 0; };
 
 function image(t, dt) {
   y = lenis ? lenis.animatedScroll : scrollY; vy = mix(vy, (y - der) / Math.max(dt, .001) / H, .15); der = y; if (!A) return;
   const a = 1 - Math.exp(-dt * 5), L = lire; souris.x += (souris.tx - souris.x) * a; souris.y += (souris.ty - souris.y) * a; U.uTemps.value = t; uPar.value.set(souris.x, souris.y); uDef.value = Math.sin(t * .1) * .1;
-  // monde courant ; pendant les projets, il change en même temps que l'affiche
-  const or = L('or'), po = palier(borne(L('po'), 0, NP - 1)), rP = (y - haut.projets) / H; let mo = L('mo'); if (rP > .25 && y < haut.mur - H * .8) mo = 2 + po; const i0 = Math.min(MONDES.length - 2, Math.floor(mo)), fm = mo - i0, ma = MONDES[i0], mb = MONDES[i0 + 1];
+  // vue affichée par le panneau ; entre deux projets (saut), le monde brûle et change de couleur
+  const pa = L('pa'), q = palier(borne(L('vu'), 0, NQ - 1)), iv = Math.floor(q), fq = q - iv, ip = Math.min(NV - 1, Math.floor(iv / 3)), saut = iv % 3 === 2 && ip < NV - 1 ? fq : 0, tourne = Math.sin(Math.PI * fq) * pa;
+  let mo = L('mo'); if (y > haut.projets + H * .2 && y < haut.plus - H * .95) mo = 2 + ip + saut; const i0 = Math.min(MONDES.length - 2, Math.floor(mo)), fm = mo - i0, ma = MONDES[i0], mb = MONDES[i0 + 1];
   U.uDe.value = ma.t; U.uVers.value = mb.t; U.uM.value = fm; ma.c ? U.uTA.value.set(ma.c.r, ma.c.g, ma.c.b, .92) : U.uTA.value.w = 0; mb.c ? U.uTB.value.set(mb.c.r, mb.c.g, mb.c.b, .92) : U.uTB.value.w = 0; if (ma.c) U.uTA.value.set(...ma.c.clone().convertLinearToSRGB().toArray(), .92); if (mb.c) U.uTB.value.set(...mb.c.clone().convertLinearToSRGB().toArray(), .92); U.uSombre.value = L('so');
   A.U.uCont.value.copy(ma.cont).lerp(mb.cont, fm); A.lumieres.contre.color.copy(A.U.uCont.value); A.lumieres.cle.color.copy(ma.cle).lerp(mb.cle, fm); const som = L('so'); A.lumieres.cle.intensity = 2.9 - som * .5; A.lumieres.contre.intensity = 2.0; A.U.uCont2.value = 1.15; prod.environmentIntensity = .95 - som * .25;
 
   // personnage
-  const k = L('h') * VH, x = L('x'), yy = L('y') - (1 - entree) * 1.9, fl = L('fl'); etui.scale.setScalar(k); etui.rotation.set(L('rx'), L('ry'), 0); v3.set(L('fx'), L('fy'), L('fz')).multiplyScalar(k).applyEuler(etui.rotation); etui.position.set(x * VH / 2 * AS - v3.x, yy * VH / 2 - v3.y + Math.sin(t * .8) * .03, -v3.z); U.uFoyer.value.set(x * .5 + .5, yy * .5 + .5);
-  const s = L('sui'), passe = or > .5 ? Math.exp(-(((po % 1) - .30) ** 2) / .006) : 0, cx = borne(souris.x - x * .9, -1, 1), cy = borne(souris.y + yy * .8, -1, 1);
-  A.maj(t, dt, { regard: { x: borne((fin && souris.px >= 0 ? cx : Math.sin(t * .45) * .35) * s + L('lx'), -1, 1), y: borne((fin && souris.px >= 0 ? cy : Math.sin(t * .31) * .15) * s + L('ly'), -1, 1) }, tete: 1, sourire: borne(L('sr') + (survole >= 0 ? .4 : 0)), sourcil: L('sc') + (survole >= 0 ? .5 : 0), ferme: passe, lacet: etui.rotation.y, vy: borne(vy * .25, -1.2, 1.2) }); A.eclater(L('ex'));
+  // entre deux vedettes il plonge sous l'écran, puis ressort avec une autre attitude
+  const hh0 = L('h'), k = hh0 * VH, x = L('x'), plonge = saut ? Math.min(pas(0, .42, saut), 1 - pas(.5, 1, saut)) : 0, yy = L('y') - (1 - entree) * 1.9 - plonge * 1.2, fl = L('fl'), po = POSES[(saut > .46 ? ip + 1 : ip) % POSES.length], oe = L('oe');
+  etui.scale.setScalar(k); etui.rotation.set(L('rx'), L('ry'), 0); v3.set(L('fx'), L('fy'), L('fz')).multiplyScalar(k).applyEuler(etui.rotation); etui.position.set(x * VH / 2 * AS - v3.x, yy * VH / 2 - v3.y + Math.sin(t * .8) * .03 * (1 - oe), -v3.z); U.uFoyer.value.set(x * .5 + .5, yy * .5 + .5);
+  // clin d'œil : en arrivant sur « Vous voulez en voir plus ? », puis de temps en temps
+  const rq = (y - haut.plus) / H; clinT += dt; if (rq > -.05 && rq < 1) { clinP -= dt; if (clinP <= 0) { clinP = 4.6; clin(); } } else clinP = .35;
+  const cl = window.__clin ?? pas(0, .09, clinT) * (1 - pas(.50, .72, clinT)); if (cl > .9 && !eclat.vu && !calme) { eclat.vu = true; etui.updateMatrixWorld(true); A.yeux[1].localToWorld(v3.set(.34, .16, .2)).project(cam); eclat.style.left = (v3.x * .5 + .5) * W + 'px'; eclat.style.top = (-v3.y * .5 + .5) * H + 'px'; eclat.style.setProperty('--t', Math.max(26, hh0 * H * .28) + 'px'); eclat.classList.remove('vu'); eclat.getBoundingClientRect(); eclat.classList.add('vu'); } else if (cl < .1) eclat.vu = false;
+  const s = L('sui'), cx = borne(souris.x - x * .9, -1, 1), cy = borne(souris.y + yy * .8, -1, 1), m = mob(), suit = s * (1 - tourne * .8);
+  A.maj(t, dt, { regard: { x: borne((fin && souris.px >= 0 ? cx : Math.sin(t * .45) * .35) * suit + L('lx') + tourne * (m ? 0 : -.6), -1, 1), y: borne((fin && souris.px >= 0 ? cy : Math.sin(t * .31) * .15) * suit + L('ly') - tourne * (m ? .9 : .7), -1, 1) }, tete: 1, sourire: borne(mix(L('sr'), po.sr, pa) + (survole ? .3 : 0) + cl * .3), sourcil: mix(L('sc'), po.sc, pa) + (survole ? .4 : 0), rz: po.rz * pa - cl * .09, clin: cl, fixe: oe > .5 && rq > 1, lacet: etui.rotation.y, vy: borne(vy * .25, -1.2, 1.2) * (1 - oe) });
+  // la pupille reste calée sur son point : c'est par elle qu'on entre dans la galerie
+  if (oe > .001) { etui.updateMatrixWorld(true); A.yeux[0].localToWorld(v3.set(0, 0, A.man.ro)); etui.position.x += (x * VH / 2 * AS - v3.x) * oe; etui.position.y += (yy * VH / 2 - v3.y) * oe; etui.position.z -= v3.z * oe; }
+  const diag = Math.hypot(W, H) / 2; rayonP = oe > .5 ? PUPILLE * hh0 * H : 0; plein = rayonP > diag * 1.03 && Math.abs(x) < .01; A.lumieres.cle.shadow.autoUpdate = hh0 < 1.2;
   // les patchs se collent un à un le long du parcours
   const rp = (y - haut.parcours) / H, n = Math.floor((rp + .45) / 1.15); for (const nom in PATCH) { const p = PATCH[nom], but = n >= ORDRE[nom] && rp > ORDRE[nom] * 1.15 + (DELAI[nom] || 0) ? 1 : 0; const h = Math.min(dt, .04); p.v += ((but - p.k) * 90 - p.v * (but ? 9 : 16)) * h; p.k = Math.max(0, p.k + p.v * h); A.colle[p.i] = p.k < .01 ? 0 : p.k; }
 
-  // affiches en orbite autour de la tête
-  const m = mob(), RR = m ? 2.7 : 4.5, ax = x * VH / 2 * AS, ay = yy * VH / 2;
-  orbite.forEach((o, i) => { const e = i - po, op = or * borne(4.6 - Math.abs(e)); o.m.visible = op > .01; if (!o.m.visible) return;
-    const th = e >= 0 ? (m ? .0 : .98) + e * (m ? .75 : .66) : e > -1 ? (m ? .0 : .98) + e * (m ? 2.4 : 3.1) : (m ? -2.4 : -2.12) + (e + 1) * .5, w = Math.exp(-((e / .34) ** 2)), arr = 1 - Math.cos(th);
-    const px = Math.sin(th) * RR * (m ? .95 : 1.12), pz = Math.cos(th) * RR * .8, py = -e * (e > 0 ? .30 : .55) - .1 + Math.sin(t * .7 + i) * .06;
-    o.m.position.set(ax + mix(px * (e < 0 && !m ? .84 : 1), m ? 0 : AS * 5 - ax - (m ? 0 : 2.75), w), ay + mix(py, m ? -2.3 : -.75, w) - (1 - or) * 5, mix(pz, m ? 3.2 : 2.2, w)); o.m.rotation.set(-souris.y * .10 * w, mix(Math.sin(th) * -.45, m ? souris.x * .1 : -.20 + souris.x * .16, w), (1 - w) * .09 * Math.sin(i * 2)); const sc = mix(m ? .5 : .74, m ? .80 : 1.62, w) * mix(.5, 1, or); o.m.scale.setScalar(sc * (survole === i ? 1.04 : 1));
-    o.u.uB.value = mix(.13, .015, w); o.u.uO.value = op; o.u.uL.value = mix(borne(1.05 - arr * .32, .35, 1), 1, w); o.u.uS.value = survole === i ? 1 : 0; o.m.renderOrder = pz > 0 ? 3 : 0; });
+  // panneau : il monte de la brume, suit un peu la souris, et ses lames tournent avec le défilement
+  pan.g.visible = pa > .002; if (y > haut.phrase - H && !pan.tot) { pan.tot = true; (async () => { for (let i = 0; i < NQ; i++) await pan.prendre(i).fini; })(); }
+  if (pan.g.visible) { const e = 1 - (1 - pa) ** 2; pan.maj(q); pan.g.position.set(PL.x * KZ, (PL.y - (1 - e) * 11) * KZ + Math.sin(t * .6) * .02, -SZ); pan.g.scale.setScalar(PL.s * KZ); pan.g.rotation.set((1 - e) * .5 - souris.y * .035, (m ? 0 : -.13) + souris.x * (m ? .03 : .07) + Math.sin(t * .4) * .012, 0); pan.u.uS.value = mix(pan.u.uS.value, survole ? 1 : 0, a); }
+  // galerie : visible par la pupille, puis plein écran
+  if (y > haut.plus - H * 2) gal.charger();
+  const dedansOeil = rayonP > 14; if (dedansOeil) { gal.maj(t, dt, (y - haut.galerie) / H * 5.5); const G = gal.C; G.uPC.value.set((x * .5 + .5) * W * DPR, (yy * .5 + .5) * H * DPR); G.uPR.value = rayonP * DPR; G.uPA.value = pas(18, 80, rayonP); G.uE.value = mix(.68, 1, doux(borne(rayonP / diag * 1.1))); if (!prise.on) { gal.x += prise.vx * dt; gal.y += prise.vy * dt; const fr = Math.exp(-dt * 3.2); prise.vx *= fr; prise.vy *= fr; } }
 
   // lettres
   const la = L('la'), ec = L('ec'), enBas = y > haut.contact - H, lw = largeurLogo(), ecart = m ? 0 : .235 * doux(borne(entree * 1.5 - .1)), Y = mix(Y_INTRO, yLogo(), doux(borne(entree * 1.5 - .1)));
   lettres.forEach((l, i) => { const g = 1 + ec * (1 + Math.abs(l.cx) * .6), px = l.cx * lw * g + Math.sign(l.cx) * ecart, hh = lw * 141 / 532; l.u.uP.value.set(px / AS * 2 + souris.x * .012, Y + (enBas ? 0 : ec * .12) - souris.y * .012 + Math.sin(t * .7 + i) * .004, l.ww * lw * (1 + ec * .12), hh * (1 + ec * .12)); l.u.uRo.value = l.cx * ec * -.12; l.u.uT.value.set(0, .80, 0, (lettresVues ? 1 : 0) * borne(la) * (1 - borne((ec - .55) * 1.8))); });
   // rochers, pétales, premier plan
   const ro = L('ro'), av = L('av'), arrive = 1 - (1 - entree) ** 3, dy = Math.sin(y / H * .9) * .10 + (y < haut.definition ? y / H * .22 : 0);
-  for (const f of FLOT) { const e2 = (1 - arrive) * 1.4; f.u.uP.value.set(f.x * (1 + e2) + souris.x * f.p * .06, f.y * (1 + e2) + dy * f.p - souris.y * f.p * .08 + Math.sin(t * .5 + f.x * 9) * .018 * f.p, f.s, f.s); f.u.uRo.value = f.a + t * f.v * .6; f.u.uT.value.w = ro * arrive * (f.dv ? 1 - or : 1); }
+  for (const f of FLOT) { const e2 = (1 - arrive) * 1.4; f.u.uP.value.set(f.x * (1 + e2) + souris.x * f.p * .06, f.y * (1 + e2) + dy * f.p - souris.y * f.p * .08 + Math.sin(t * .5 + f.x * 9) * .018 * f.p, f.s, f.s); f.u.uRo.value = f.a + t * f.v * .6; f.u.uT.value.w = ro * arrive * (f.dv ? 1 - pa : 1); }
   for (const p of petales) { p.y -= (p.vy - vy * .10 * p.p) * dt; p.x += (p.vx + Math.sin(t + p.k) * .03) * dt; if (p.y < -1.3) p.y += 2.6; if (p.y > 1.3) p.y -= 2.6; if (p.x > 1.3) p.x -= 2.6; p.u.uP.value.set(p.x + souris.x * p.p * .05, p.y, p.s, p.s * (.35 + .65 * Math.abs(Math.cos(t * .9 + p.k)))); p.u.uRo.value = p.k + t * .7; }
   avant.forEach((q) => { q.u.uP.value.set(souris.x * .03, -1 + q.h * .92 - (1 - av) * .9 - (1 - arrive) * .7 - souris.y * .03, q.w * 1.05, q.h * 1.05); q.u.uT.value.w = borne(av * 1.5); }); avant[0].u.uT.value.y = .62; voile.material.uniforms.uV.value = L('vo') * arrive;
 
-  interfaceDom(t, dt, po, or, mo);
-  if (y > haut.liste + 30 && y + H < haut.liste + $('#liste').offsetHeight - 40) return;
+  interfaceDom(t, dt, q, pa, mo);
   if (window.__saute) return;
-  rendu.setRenderTarget(null); rendu.clear(); rendu.render(fond, cam); rendu.clearDepth();
+  rendu.setRenderTarget(null); rendu.clear(); if (plein) { rendu.render(gal.sc, cam); return; } rendu.render(fond, cam); rendu.clearDepth();
   if (fl > .02 && !leger) {
     cible ||= new T.WebGLRenderTarget(W * DPR, H * DPR, { samples: 4, type: T.HalfFloatType, depthTexture: new T.DepthTexture(W * DPR, H * DPR) });
     rendu.setRenderTarget(cible); rendu.setClearColor(0, 0); rendu.clear(); rendu.render(prod, cam); rendu.setRenderTarget(null); flou.u.tC.value = cible.texture; flou.u.tD.value = cible.depthTexture; flou.u.uF.value = .030 * fl; flou.u.uPl.value.set(cam.near, cam.far, cam.position.z); rendu.render(flou.s, cam);
   } else rendu.render(prod, cam);
-  rendu.render(devant, cam);
+  rendu.render(devant, cam); if (dedansOeil) rendu.render(gal.sc, cam);
 }
 const ORDRE = { bac: 0, mmi: 1, paris: 2, ballon: 3, damier: 3, manette: 3, vinyle: 3, coccinelle: 3, fleches: 3, curseur: 3, macaron: 4, coeur: 4 }, DELAI = { bac: .12, mmi: .12, paris: .12, ballon: -.02, damier: .06, manette: .14, vinyle: .22, coccinelle: .30, fleches: .38, curseur: .46, macaron: -.1, coeur: .1 };
 
-const ANCRES = { cheveux: [.62, 1.12, .35, 0, .95, 0], yeux: [.40, .02, .78, 0, 0, 0], sourire: [-.30, -.56, .74, 0, 0, 0], patchs: [-.68, -2.54, .75, -.1, -.72, .5], hoodie: [1.30, -2.62, .22, 0, -.72, 0] }, PLACES = { cheveux: [.71, .15], yeux: [.74, .41], sourire: [.10, .44], patchs: [.07, .74], hoodie: [.77, .68] };
-function interfaceDom(t, dt, po, or, mo) {
-  const max = document.documentElement.scrollHeight - innerHeight; jauge.style.transform = `translateY(${borne(y / max) * 63}px)`; const clair = mo > M_TERR - .5 && mo < M_FIN - .45 && y > haut.terrains - 40; if (clair !== nav.clair) { nav.clair = clair; document.body.classList.toggle('jour', clair); }
+function interfaceDom(t, dt, q, pa, mo) {
+  const max = document.documentElement.scrollHeight - innerHeight; jauge.style.transform = `translateY(${borne(y / max) * 63}px)`; const clair = Math.abs(mo - M_PLUS) < .5 && rayonP < H * .3; if (clair !== nav.clair) { nav.clair = clair; document.body.classList.toggle('jour', clair); }
   // définition : les mots s'allument
   const rd = (y - haut.definition) / H; if (rd > -1 && rd < 2.2) mots.forEach((e, i) => e.classList.toggle('on', rd > .05 + i / mots.length * 1.15));
   // parcours
   const rp = (y - haut.parcours) / H; if (rp > -1.2 && rp < 6.6) { const n = rp > -.1 && rp < 5.75 ? Math.min(4, Math.floor((rp + .25) / 1.15)) : -1; if (n !== etapes.n) { classe(etapes, n); etapes.n = n; } crans.forEach((c, i) => c.style.setProperty('--k', borne((rp + .25 - i * 1.15) / 1.15))); }
   // bandes
   const bh = (y - haut.phrase) / H; if (bh > -1.2 && bh < 1.8) { const w = b1.scrollWidth / 4; b1.style.transform = `translateX(${-((t * 60 + y * .5) % w)}px)`; b2.style.transform = `translateX(${((t * 60 + y * .5) % (b2.scrollWidth / 4)) - b2.scrollWidth / 4}px)`; }
-  // projets
-  const vuP = or > .75 && y < haut.mur ? Math.round(po) : -1; if (vuP !== fiches.n) { classe(fiches, vuP); fiches.n = vuP; if (vuP >= 0) { actif = vuP; num.textContent = deux(vuP + 1); } } barre.style.setProperty('--k', (po + 1) / NP); barre.parentNode.style.opacity = barre.parentNode.nextElementSibling.style.opacity = borne(or * 3 - 2);
-  if (fin && or > .75 && y < haut.mur - H * .8 && !ficheOuverte) { const i = viser(souris.px, souris.py); if (i !== survole) { survole = i; document.body.classList.toggle('main', i >= 0); } } else if (survole >= 0) { survole = -1; document.body.classList.remove('main'); }
-  // mur : il bascule vers l'écran en arrivant, puis les rangées filent en sens contraires
-  if (!vues.ok && y > haut.projets - H) { vues.ok = true; $$('img[data-src]').forEach((v) => { v.src = v.dataset.src; }); }
-  const rm = (y - haut.mur) / H; if (rm > -1.05 && rm < 2.6 && !$('#mur').hidden) { const k = pas(-.95, .05, rm); mur.style.transform = `perspective(1100px) translateY(${(1 - k) * 46}vh) rotateX(${mix(62, -9, k)}deg) rotateZ(${mix(-7, 0, k)}deg)`;
-    rangs.forEach((e, i) => { const w = e.scrollWidth / 3, a = ((calme ? 0 : t * (22 + i * 7)) + (y - haut.mur + H) * (.30 + i * .08)) % w; e.style.transform = `translateX(${i % 2 ? a - w * 1.5 : -a - w * .5}px) skewX(${borne(vy * (i % 2 ? 3 : -3), -9, 9)}deg)`; }); }
-  // terrains : les légendes accrochées au personnage
-  const r = (y - haut.terrains) / H, vis = r > .3 && r < 3.1; if (vis || legendes.vis) { legendes.vis = vis; etui.updateMatrixWorld(); const ex = lire('ex'), m = mob(), mg = parseFloat(getComputedStyle($('#terrains')).paddingLeft), seul = Math.floor(borne((r - .8) / 1.7, 0, .999) * 5);
-    legendes.forEach((l, i) => { const q = ANCRES[l.n], o = vis ? (m ? (i === seul ? borne((r - .7) * 6) * borne((2.6 - r) * 6) : 0) : borne((r - .75 - i * .10) * 4) * borne((2.7 - r) * 5)) : 0; l.o = mix(l.o || 0, o, calme ? 1 : 1 - Math.exp(-dt * 9)); if (l.o < .004) { l.e.style.opacity = 0; l.t.style.setProperty('--k', 0); l.r.setAttribute('r', 0); return; }
-      v3.set(q[0] + q[3] * ex, q[1] + q[4] * ex, q[2] + q[5] * ex).applyMatrix4(etui.matrixWorld).project(cam); const px = (v3.x * .5 + .5) * W, py = (-v3.y * .5 + .5) * H; let lx, ly, bx, by; const [gx, gy] = PLACES[l.n], g = gx < .5; l.e.classList.toggle('g', g && !m);
-      if (m) { const b = l.e.offsetTop; lx = 0; ly = 0; bx = mg + 6; by = b - 8; l.e.style.transform = `translateY(${(1 - l.o) * 20}px)`; } else { const lw = l.e.offsetWidth; lx = gx * W - mg; ly = gy * H; bx = g ? gx * W + lw + 14 : gx * W - 14; by = ly + 34; l.e.style.transform = `translate(${lx + (g ? -1 : 1) * (1 - l.o) * 26}px,${ly}px)`; }
-      l.e.style.opacity = l.o; const mx = m ? bx : mix(px, bx, .6); l.t.setAttribute('d', `M${px} ${py}L${mx} ${m ? mix(py, by, .8) : by}L${bx} ${by}`); l.t.style.setProperty('--k', l.o); l.r.setAttribute('cx', px); l.r.setAttribute('cy', py); l.r.setAttribute('r', 3.5 * l.o); }); }
+  // vedettes : le texte, la légende de la vue et la progression
+  const r = Math.round(q), vuP = pa > .75 && y < haut.plus - H * .5 ? Math.floor(r / 3) : -1; if (vuP !== fiches.n) { classe(fiches, vuP); fiches.n = vuP; if (vuP >= 0) num.textContent = deux(vuP + 1); } barre.style.setProperty('--k', (q + 1) / NQ); barre.parentNode.style.opacity = borne(pa * 4 - 3);
+  if (leg.n !== r) { leg.n = r; leg.textContent = VUES[r]?.l || ''; pips.forEach((e, i) => e.classList.toggle('on', i === r % 3)); } vueE.style.opacity = borne(pa * 4 - 3); leg.style.opacity = borne(1 - Math.sin(Math.PI * (q - Math.floor(q))) * 1.6);
+  const sv = fin && vuP >= 0 && !couvert && surPanneau(souris.px, souris.py); if (sv !== survole) { survole = sv; document.body.classList.toggle('main', sv); }
+  // « Vous voulez en voir plus ? » s'efface quand on plonge ; le texte de la galerie n'apparaît qu'une fois dedans
+  const o1 = 1 - pas(.95, 1.25, (y - haut.plus) / H), rg = (y - haut.galerie) / H, o2 = plein ? borne((2.3 - rg) * 5) : 0; plusT.style.opacity = o1; plusT.style.visibility = o1 < .02 ? 'hidden' : ''; galT.classList.toggle('on', o2 > .5); finT.style.opacity = pas(-.22, .05, (y - haut.contact) / H);
+  const sg = fin && plein && !couvert && !prise.on && libre(souris.px, souris.py) ? viserGal(souris.px, souris.py) : -1; if (sg !== gal.survol) { gal.survol = sg; if (sg >= 0) { const p = P[sg]; etiq.innerHTML = `<b>${sur(p.titre)}</b> ${sur(p.reel ? p.type : 'Projet fictif')}`; } } etiq.classList.toggle('vu', sg >= 0); if (sg >= 0) etiq.style.transform = `translate(${Math.min(souris.px + 18, W - etiq.offsetWidth - 12)}px,${souris.py + 22}px)`;
+  document.body.classList.toggle('prise', plein && fin && !couvert); document.body.classList.toggle('tenu', prise.on);
 }
-const viser = (px, py) => { if (px < 0) return -1; v2.set(px / W * 2 - 1, -(py / H) * 2 + 1); rayon.setFromCamera(v2, cam); const h = rayon.intersectObjects(orbite.filter((o) => o.m.visible).map((o) => o.m))[0]; return h ? h.object.userData.i : -1; };
+/* sous le texte et les boutons de la galerie, les affiches ne réagissent pas */
+const libre = (px, py) => px >= 0 && !document.querySelector('.nav:hover') && ![...galT.children].some((e) => { const r = e.getBoundingClientRect(); return px > r.left - 16 && px < r.right + 16 && py > r.top - 16; }), viserGal = (px, py) => gal.viser((px / W - .5) * 10 * AS, (.5 - py / H) * 10);
+const surPanneau = (px, py) => { if (px < 0) return false; v2.set(px / W * 2 - 1, -(py / H) * 2 + 1); rayon.setFromCamera(v2, cam); pan.g.updateMatrixWorld(true); return rayon.intersectObject(pan.cible).length > 0; };
 
 /* ---------- 5. Interactions ---------- */
 let lenis = null; if (!calme && window.Lenis) lenis = new window.Lenis({ lerp: .09, wheelMultiplier: .9 });
 const aller = (v, o = {}) => (lenis ? lenis.scrollTo(v, { duration: 1.8, ...o }) : scrollTo({ top: v }));
-const CIBLE = { parcours: .35, projets: .45, terrains: 1.3, contact: 1.3 }, versProjet = (i) => haut.projets + (.45 + i * PAS) * H;
+const CIBLE = { parcours: .35, projets: DEB, galerie: .3, contact: 1.3 };
+/* trajet long : un fondu au noir plutôt que tout le site en accéléré */
+const noir = $('#noir'), sauter = (v) => { if (calme) return aller(v); noir.classList.add('vu'); setTimeout(() => { lenis ? lenis.scrollTo(v, { immediate: true, force: true }) : scrollTo(0, v); setTimeout(() => noir.classList.remove('vu'), 120); }, 380); };
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-ouvre]'); if (b) return ouvrirFiche(+b.dataset.ouvre, e);
-  const a = e.target.closest('a[href^="#"]'); if (a) { const id = a.getAttribute('href').slice(1); if (haut[id] === undefined) return; e.preventDefault(); const f = CIBLE[id] || 0; aller(haut[id] + f * H, { duration: 2.4 }); return; }
-  if (e.target === cv && fiches.n >= 0) { const i = viser(e.clientX, e.clientY); if (i < 0) return; if (i === actif) ouvrirFiche(i, e); else aller(versProjet(i), { duration: 1.4 }); }
+  const a = e.target.closest('a[href^="#"]'); if (a) { const id = a.getAttribute('href').slice(1); if (haut[id] === undefined) return; e.preventDefault(); const v = haut[id] + (CIBLE[id] || 0) * H; if (a.id === 'encore') { clin(); aller(v, { duration: 3.8, easing: (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2) }); } else if (Math.abs(v - y) > H * 4) sauter(v); else aller(v, { duration: 2 }); return; }
+  if (e.target !== cv) return; if (fiches.n >= 0 && surPanneau(e.clientX, e.clientY)) ouvrirFiche(P.indexOf(V[fiches.n]), e); else if (plein && prise.d < 7 && libre(e.clientX, e.clientY)) { const i = viserGal(e.clientX, e.clientY); if (i >= 0) ouvrirFiche(i, e); }
 });
+$('#encore').addEventListener('pointerenter', () => { if (clinT > .9) { clin(); clinP = 4.6; } });
+/* le mur de la galerie s'attrape et se lance */
+const prise = { on: false, x: 0, y: 0, vx: 0, vy: 0, d: 0, t: 0 };
+cv.addEventListener('pointerdown', (e) => { prise.d = 0; if (!plein || e.button) return; Object.assign(prise, { on: true, x: e.clientX, y: e.clientY, vx: 0, vy: 0, t: e.timeStamp }); cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', (e) => { if (!prise.on) return; const dx = (e.clientX - prise.x) / H * 10, dy = -(e.clientY - prise.y) / H * 10, dt = Math.max(8, e.timeStamp - prise.t) / 1000; prise.d += Math.abs(e.clientX - prise.x) + Math.abs(e.clientY - prise.y); gal.x += dx; gal.y += dy; prise.vx = mix(prise.vx, dx / dt, .4); prise.vy = mix(prise.vy, dy / dt, .4); prise.x = e.clientX; prise.y = e.clientY; prise.t = e.timeStamp; });
+for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, (e) => { if (e.timeStamp - prise.t > 90) prise.vx = prise.vy = 0; prise.on = false; });
+$$('[data-filtre]').forEach((b) => b.addEventListener('click', () => { gal.filtre = b.dataset.filtre; $$('[data-filtre]').forEach((o) => o.setAttribute('aria-pressed', o === b)); }));
 let yN = 0; addEventListener('scroll', () => { const n = scrollY; if (Math.abs(n - yN) > 6) { nav.classList.toggle('cache', n > yN && n > H * .3); yN = n; } }, { passive: true }); nav.addEventListener('focusin', () => nav.classList.remove('cache'));
 addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; souris.px = e.clientX; souris.py = e.clientY; if (!calme) { souris.tx = e.clientX / W * 2 - 1; souris.ty = e.clientY / H * 2 - 1; } }, { passive: true });
 
-/* aperçu qui suit la souris dans l'index */
-const pos = { x: 0, y: 0 };
+/* la liste complète, avec un aperçu qui suit la souris */
+const pos = { x: 0, y: 0 }, index = $('#index');
 if (fin) { $('#lignes').addEventListener('pointerover', (e) => { const b = e.target.closest('button'); if (!b) return; ap.classList.add('vu'); ap.classList.toggle('large', !P[b.dataset.ouvre].reel); vues.forEach((v, i) => v.classList.toggle('on', i === +b.dataset.ouvre)); }); $('#lignes').addEventListener('pointerleave', () => ap.classList.remove('vu')); }
+/* fenêtres : la liste et les fiches s'ouvrent en rond depuis le clic */
+const montrer = (d, e) => { d.style.setProperty('--x', (e?.clientX || W / 2) + 'px'); d.style.setProperty('--y', (e?.clientY || H / 2) + 'px'); d.setAttribute('data-lenis-prevent', ''); d.classList.remove('ferme'); lenis?.stop(); d.showModal(); d.scrollTop = 0; setTimeout(() => { couvert = !!$('dialog[open]:not(.ferme)'); }, 900); };
+const cacher = (d, apres) => { if (!d.open || d.classList.contains('ferme')) return; d.classList.add('ferme'); if (!$('dialog[open]:not(.ferme)')) couvert = false; setTimeout(() => { d.close(); d.classList.remove('ferme'); apres?.(); if (!$('dialog[open]')) lenis?.start(); }, calme ? 20 : 480); };
+$('#liste-b').addEventListener('click', (e) => { if (!vues.ok) { vues.ok = true; vues.forEach((v) => { v.src = v.dataset.src; }); } montrer(index, e); });
+index.addEventListener('click', (e) => { if (e.target.closest('.fiche__x')) cacher(index); }); index.addEventListener('cancel', (e) => { e.preventDefault(); cacher(index); });
 
 /* fiche d'un projet */
 const fiche = $('#fiche'), dedans = $('.fiche__in');
 function ouvrirFiche(i, e) {
   const p = P[i], n = (i + 1) % P.length, s = P[n], g = p.galerie || [{ image: p.image, legende: '' }]; const deja = fiche.open;
-  fiche.style.setProperty('--c', p.couleur); fiche.style.setProperty('--e', p.e); fiche.style.setProperty('--x', (e?.clientX || W / 2) + 'px'); fiche.style.setProperty('--y', (e?.clientY || H / 2) + 'px'); fiche.setAttribute('data-lenis-prevent', '');
+  fiche.style.setProperty('--c', p.couleur); fiche.style.setProperty('--e', p.e);
   dedans.innerHTML = `<button class="fiche__x" type="button" aria-label="Fermer le projet">✕</button><div class="fiche__h${p.titre.length > 18 ? ' long' : ''}"><div><p class="kick">${infos(p)}</p><h2 id="fiche-t">${sur(p.titre)}</h2></div><p>${sur(p.description)}</p></div><div class="fiche__g">${g.map((m) => `<figure${m.demi ? ' class="demi"' : ''}>${m.video ? `<video src="${chemin(m.video)}" poster="${chemin(m.image)}" controls loop muted playsinline preload="metadata"${calme ? '' : ' autoplay'} aria-label="${sur(m.legende)}"></video>` : `<img src="${chemin(m.image)}" alt="${sur(m.legende || p.titre)}" loading="lazy">`}${m.legende ? `<figcaption>${sur(m.legende)}</figcaption>` : ''}</figure>`).join('')}</div><button class="fiche__s" type="button" data-ouvre="${n}"><small>Projet suivant</small>${sur(s.titre)} →</button>`;
-  fiche.classList.remove('ferme'); if (!deja) { lenis?.stop(); fiche.showModal(); } else { fiche.style.animation = 'none'; fiche.offsetWidth; fiche.style.animation = ''; } fiche.scrollTop = 0; ap.classList.remove('vu'); setTimeout(() => { ficheOuverte = fiche.open; }, 900); fiche.i = i;
+  if (!deja) montrer(fiche, e); else { fiche.style.animation = 'none'; fiche.offsetWidth; fiche.style.animation = ''; fiche.scrollTop = 0; } ap.classList.remove('vu');
 }
-const fermer = () => { if (!fiche.open || fiche.classList.contains('ferme')) return; ficheOuverte = false; fiche.classList.add('ferme'); setTimeout(() => { fiche.close(); dedans.replaceChildren(); fiche.classList.remove('ferme'); lenis?.start(); }, calme ? 20 : 480); };
+const fermer = () => cacher(fiche, () => dedans.replaceChildren());
 fiche.addEventListener('click', (e) => { if (e.target.closest('.fiche__x')) fermer(); }); fiche.addEventListener('cancel', (e) => { e.preventDefault(); fermer(); });
 
 let tT; const dire = (t) => { const e = $('#toast'); e.textContent = t; e.classList.add('vu'); clearTimeout(tT); tT = setTimeout(() => e.classList.remove('vu'), 3600); };
-$('#ecrire').addEventListener('click', () => { if (PATCH) for (const n in PATCH) PATCH[n].v = 5; if (CONTACT.email) location.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent('Proposition de stage')}`; else dire('Mon adresse arrive ici très bientôt.'); });
+$('#ecrire').addEventListener('click', () => { clin(); if (PATCH) for (const n in PATCH) PATCH[n].v = 5; if (CONTACT.email) location.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent('Proposition de stage')}`; else dire('Mon adresse arrive ici très bientôt.'); });
 const son = $('.son'); son.addEventListener('click', () => { const on = son.getAttribute('aria-pressed') !== 'true'; son.setAttribute('aria-pressed', on); vent(on); }); document.addEventListener('visibilitychange', () => { if (son.getAttribute('aria-pressed') === 'true') vent(!document.hidden); });
 
 const vus = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting && ouvert) e.target.classList.add('vu'); else if (!e.isIntersecting && e.boundingClientRect.top > 0) e.target.classList.remove('vu'); }), { rootMargin: '0px 0px -7% 0px' });
@@ -237,7 +258,7 @@ taille(); let largeur = innerWidth; addEventListener('resize', () => { if (!fin 
 const h0 = performance.now(); let av0 = h0, lent = 0, nImg = 0;
 const boucle = (n) => { requestAnimationFrame(boucle); if (window.__pause) return; const dt = Math.min(.06, (n - av0) / 1000); av0 = n; lenis?.raf(n);
   if (ap.classList.contains('vu')) { pos.x += (souris.px - pos.x) * .14; pos.y += (souris.py - pos.y) * .14; ap.style.transform = `translate(${pos.x}px,${pos.y}px) rotate(${borne((souris.px - pos.x) * .06, -12, 12)}deg)`; }
-  if (ficheOuverte) return; image((n - h0) / 1000, dt);
+  if (couvert) return; image((n - h0) / 1000, dt);
   if (++nImg > 90 && DPR > 1 && !document.hidden) { lent = mix(lent, dt, .05); if (lent > .028) { DPR = Math.max(1, DPR - .3); lent = 0; nImg = 0; taille(); } } };
 requestAnimationFrame(boucle);
 
@@ -250,4 +271,4 @@ if (calme || location.hash || new URLSearchParams(location.search).has('direct')
   const tli = jouerIntro({ cible: cibleI, pret: Promise.race([pret, secours]), fin: () => { lettresVues = true; ouvrir(); if (!entree) entrer(); } }); tli.add(() => { lettresVues = true; entrer(); }, '-=.05');
 }
 /* Crochets pour les contrôles automatiques */
-window.__adem = { pret, haut: () => haut, H: () => H, versProjet, pose: (yy, t = 3) => { window.__pause = true; if (lenis) lenis.scrollTo(yy, { immediate: true, force: true }); else scrollTo(0, yy); entree = 1; for (let i = 0; i < 24; i++) { window.__saute = i < 23; image(t + i * .05, .05); } } };
+window.__adem = { pret, haut: () => haut, H: () => H, gal, pose: (yy, t = 3) => { window.__pause = true; if (lenis) lenis.scrollTo(yy, { immediate: true, force: true }); else scrollTo(0, yy); entree = 1; for (let i = 0; i < 24; i++) { window.__saute = i < 23; image(t + i * .05, .05); } } };

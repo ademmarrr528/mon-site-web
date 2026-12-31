@@ -7,12 +7,17 @@
    Pour ajouter un projet : copie un bloc { ... }, colle-le à la
    suite (sans oublier la virgule) et change les infos.
 
-   - titre, client, type, annee, description : les textes. La première
-     phrase de la description s'affiche à côté de l'affiche, le reste
-     quand on ouvre le projet.
-   - reel    : true = vrai projet. Il a son monde en 3D et tourne autour
-               du personnage. Sans cette ligne, le projet est marqué
-               « Projet fictif » et va sur le mur d'affiches.
+   - titre, client, type, annee, description : les textes. Le début
+     de la description s'affiche à côté du panneau, le reste quand on
+     ouvre le projet.
+   - reel    : true = vrai projet. Sans cette ligne, le projet est
+               marqué « Projet fictif » partout.
+   - vedette : le projet est présenté en grand sur le panneau, avec son
+               monde en couleur. On donne 3 images de sa galerie :
+               [numéro, 'petite légende'] (la première image est 0).
+               Garde 4 ou 5 vedettes.
+               zoom : 1.2 agrandit un peu ces images (facultatif).
+               Tous les projets sont dans la galerie de l'œil.
    - image   : vrai projet : visuel en hauteur 2:3 (800 × 1200 px)
                projet fictif : visuel en largeur 3:2 (1200 × 800 px)
    - couleur : la couleur du monde et de la fiche ;  encre : le texte dessus
@@ -25,6 +30,7 @@ window.PROJETS = [
   /* ---------- Vrais projets : un monde chacun ---------- */
   {
     titre: 'Bureau Vallée',
+    vedette: [[0, "Le catalogue d'octobre, ouvert"], [3, "Le Black Friday de novembre"], [2, "Les 12 pages d'octobre"]], zoom: 1.12,
     client: 'Bureau Vallée',
     type: 'E-catalogues, édition',
     annee: 2026,
@@ -67,6 +73,7 @@ window.PROJETS = [
   },
   {
     titre: 'Diapar',
+    vedette: [[1, "La couverture, dans la lumière"], [0, "Les pages intérieures"], [3, "Le recto et le dos"]],
     client: 'Diapar',
     type: 'Édition, agenda 2027',
     annee: 2026,
@@ -85,6 +92,7 @@ window.PROJETS = [
   },
   {
     titre: 'Casque Nocturne',
+    vedette: [[0, "La dernière image du film"], [2, "Gros plan sur la visière"], [3, "Vue du dessus, le lion"]],
     client: 'Projet personnel',
     type: 'Motion design, casque F1 concept',
     annee: 2026,
@@ -120,6 +128,7 @@ window.PROJETS = [
   },
   {
     titre: 'Blois Go',
+    vedette: [[0, "La ville devient un terrain de jeu"], [3, "La chasse aux œuvres"], [4, "Les récompenses"]],
     client: "Projet d'école",
     type: 'UI design, application mobile',
     annee: 2026,
@@ -201,6 +210,7 @@ window.PROJETS = [
   },
   {
     titre: 'Smashy',
+    vedette: [[0, "Smashy, la mascotte"], [3, "Les écrans menu du comptoir"], [7, "Les tenues de l'équipe"]],
     client: 'Projet personnel',
     type: 'Identité visuelle, fast-food',
     annee: 2026,

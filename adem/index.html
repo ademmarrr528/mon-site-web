@@ -25,8 +25,8 @@
 </div>
 
 <header class="nav">
-  <a class="nav__logo" href="#top" aria-label="Adem Marine, retour en haut"><svg viewBox="-54 -54 108 108" aria-hidden="true"><path id="macaron" fill="currentColor"/><text x="0" y="13" text-anchor="middle">AM</text></svg></a>
-  <nav aria-label="Navigation principale"><a href="#parcours">Parcours</a><a href="#projets">Projets</a><a href="#terrains">Terrains</a><a href="#contact">Contact</a></nav>
+  <a class="nav__nom" href="#top" aria-label="Adem Marine, retour en haut">Adem Marine</a>
+  <nav aria-label="Navigation principale"><a href="#parcours">Parcours</a><a href="#projets">Projets</a><a href="#galerie">Tout voir</a><a href="#contact">Contact</a></nav>
   <div class="nav__fin"><button class="son" type="button" aria-pressed="false" aria-label="Son d'ambiance"><i></i><i></i><i></i><i></i></button><a class="btn btn--s" href="#contact">Me contacter</a></div>
 </header>
 <div class="jauge" aria-hidden="true"><i></i></div>
@@ -36,7 +36,7 @@
     <h1 class="sr">Adem Marine, graphiste et direction artistique</h1>
     <div class="hero__bas">
       <p class="hero__txt fd">Graphiste &amp; direction artistique.<br>Étudiant en BUT MMI, en quête de stage.</p>
-      <p class="hero__sc fd" aria-hidden="true">Scrolle<i></i></p>
+      <p class="hero__sc fd" aria-hidden="true">Scrollez<i></i></p>
     </div>
   </section>
 
@@ -71,39 +71,31 @@
     <h2 class="t1 rv"><span class="l"><span>Des images qui marquent,</span></span><span class="l"><span>pas qui décorent.</span></span></h2>
   </section>
 
-  <section class="s proj" id="projets" aria-label="Projets">
+  <section class="s proj" id="projets" aria-label="Projets à la une">
     <div class="colle">
       <div class="proj__in" id="fiches"></div>
-      <p class="proj__n" aria-hidden="true"><b id="num">01</b><i></i><span id="tot">12</span></p>
-      <p class="proj__aide" aria-hidden="true">Clique sur une image pour l'ouvrir</p>
+      <p class="proj__v" id="vue" aria-hidden="true"><span class="proj__p"><i></i><i></i><i></i></span><span id="leg"></span></p>
+      <p class="proj__n" aria-hidden="true"><b id="num">01</b><i></i><span id="tot">05</span></p>
     </div>
   </section>
 
-  <section class="s mur" id="mur" aria-label="Projets fictifs">
-    <div class="colle">
-      <div class="mur__r" id="rangs" aria-hidden="true"></div>
-      <h2 class="t2 rv mur__t"><span class="l"><span><b id="nf">25</b> projets fictifs,</span></span><span class="l"><span>pour progresser.</span></span></h2>
-      <p class="note fd mur__p">Clients inventés, vraies idées : des affiches, des campagnes et des identités faites pour m'entraîner. Clique sur une affiche pour l'ouvrir.</p>
+  <section class="s plus" id="plus" aria-label="Voir plus de projets">
+    <div class="colle milieu">
+      <div class="plus__in" id="plus-t">
+        <h2 class="t0 rv"><span class="l"><span>Vous voulez</span></span><span class="l"><span>en voir plus&nbsp;?</span></span></h2>
+        <p class="note fd">Il reste <span id="reste">32</span> projets, et je les garde à l'œil.</p>
+        <div class="plus__b fd"><a class="btn btn--g" id="encore" href="#galerie">Voir plus</a><a class="plus__c" href="#contact">Passer au contact</a></div>
+      </div>
     </div>
   </section>
 
-  <section class="liste" id="liste" aria-label="Tous les projets">
-    <div class="liste__t"><p class="kick">( Index )</p><h2 class="t1 rv"><span class="l"><span>Tous les projets <sup id="nl">37</sup></span></span></h2></div>
-    <ul id="lignes"></ul>
-  </section>
-  <div class="apercu" id="apercu" aria-hidden="true"></div>
-
-  <section class="s terr" id="terrains" aria-label="Terrains de jeu">
+  <section class="s gal" id="galerie" aria-label="Tous les projets">
     <div class="colle">
-      <h2 class="t1 rv terr__t"><span class="l"><span>Je travaille sur</span></span><span class="l"><span>cinq terrains.</span></span></h2>
-      <ol id="pieces">
-        <li data-p="cheveux"><span>01</span><h3>Direction artistique</h3><p>Concept · Moodboard · Mise en scène</p></li>
-        <li data-p="yeux"><span>02</span><h3>Identité visuelle</h3><p>Logo · Typographie · Couleurs</p></li>
-        <li data-p="sourire"><span>03</span><h3>Motion &amp; réseaux</h3><p>Motion design · Posts · Stories</p></li>
-        <li data-p="patchs"><span>04</span><h3>Affiche &amp; print</h3><p>Affiches · Flyers · Édition</p></li>
-        <li data-p="hoodie"><span>05</span><h3>Bannières &amp; web</h3><p>Bannières · Déclinaisons · Maquettes</p></li>
-      </ol>
-      <svg id="traits" aria-hidden="true"></svg>
+      <div class="gal__b" id="gal-t">
+        <div><h2 class="t2 rv"><span class="l"><span>Avoir l'œil,</span></span><span class="l"><span>ça s'entraîne.</span></span></h2>
+        <p class="note fd"><span id="nv">12</span> vrais projets et <span id="nf">25</span> fictifs, inventés pour progresser. <span class="souris">Attrapez le mur, faites-le glisser, cliquez.</span><span class="doigt">Glissez du doigt, touchez une image.</span></p></div>
+        <div class="gal__f" role="group" aria-label="Filtrer les projets"><button type="button" data-filtre="" aria-pressed="true">Tous</button><button type="button" data-filtre="vrais" aria-pressed="false">Vrais</button><button type="button" data-filtre="fictifs" aria-pressed="false">Fictifs</button><button type="button" id="liste-b">Voir la liste</button></div>
+      </div>
     </div>
   </section>
 
@@ -120,7 +112,18 @@
   </section>
 </main>
 
+<dialog id="index" aria-labelledby="index-t">
+  <div class="liste">
+    <button class="fiche__x" type="button" aria-label="Fermer la liste">✕</button>
+    <h2 class="t1" id="index-t">Tous les projets <sup id="nl">37</sup></h2>
+    <ul id="lignes"></ul>
+  </div>
+  <div class="apercu" id="apercu" aria-hidden="true"></div>
+</dialog>
 <dialog id="fiche" aria-labelledby="fiche-t"><div class="fiche__in"></div></dialog>
+<div class="etiq" id="etiq" aria-hidden="true"></div>
+<svg class="eclat" id="eclat" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10C.9-2.6 2.6-.9 10 0C2.6.9.9 2.6 0 10C-.9 2.6-2.6.9-10 0C-2.6-.9-.9-2.6 0-10Z"/></svg>
+<div class="noir" id="noir" aria-hidden="true"></div>
 <p id="toast" role="status"></p>
 <noscript><style>.intro{display:none}</style></noscript>
 <script src="js/projets.js"></script>

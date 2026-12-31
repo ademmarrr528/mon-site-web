@@ -33,3 +33,8 @@ void main(){vec4 s=texture2D(tC,v);float c0=coc(v),w0=1.;vec4 a=s;float an=fract
  #include <colorspace_fragment>
  gl_FragColor.rgb*=gl_FragColor.a;}` })); m.frustumCulled = false; const s = new T.Scene(); s.add(m); return { s, u };
 }
+/* Une image redimensionnée et recadrée, prête pour la carte graphique. t reste vide tant qu'elle n'est pas arrivée. */
+export function vignette(url, w, h, zoom = 1) {
+  const v = { t: null }, i = new Image(); i.crossOrigin = 'anonymous'; i.decoding = 'async'; i.src = url;
+  v.fini = i.decode().then(() => { const c = document.createElement('canvas'), x = c.getContext('2d'), k = Math.max(w / i.naturalWidth, h / i.naturalHeight) * zoom; c.width = w; c.height = h; x.imageSmoothingQuality = 'high'; x.drawImage(i, (w - i.naturalWidth * k) / 2, (h - i.naturalHeight * k) / 2, i.naturalWidth * k, i.naturalHeight * k); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; v.t = t; }).catch(() => console.warn('image absente', url)); return v;
+}
