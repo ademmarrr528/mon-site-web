@@ -126,12 +126,14 @@ Une deuxième version du portfolio, entièrement en 3D. Un personnage de dessin 
 | Accueil | les lettres de pierre s'écartent autour du personnage |
 | Définition | les mots s'allument un par un au scroll |
 | Parcours | gros plans sur le hoodie : un patch se colle à chaque étape |
-| Projets | les affiches tournent autour de lui et le décor prend la couleur du projet |
-| Index | la liste de tous les projets, avec aperçu au survol |
+| Projets | les 12 vrais projets tournent autour de lui et le décor prend la couleur de chacun |
+| Mur | les 25 projets fictifs défilent au-dessus de sa tête, chaque affiche s'ouvre au clic |
+| Index | la liste des 37 projets, avec aperçu au survol |
 | Terrains | le personnage se démonte pour présenter les cinq savoir-faire |
 | Contact | retour à l'accueil, grand sourire |
 
-- **Tes projets** viennent du même fichier que l'autre site : `js/projets.js`. Tu modifies une seule fois, les deux sites changent.
+- **Tes projets** sont dans `adem/js/projets.js` (l'autre site garde sa propre liste, `js/projets.js`). `reel: true` = vrai projet, avec son monde en 3D ; sans cette ligne, le projet est marqué « Projet fictif » et va sur le mur. Le mode d'emploi est en haut du fichier.
+- **Remplacer un projet fictif par un vrai** : supprime son bloc, copie celui d'un vrai projet à la suite des autres vrais, et donne-lui une image en hauteur (800 × 1200 px). Les compteurs, l'orbite et le mur se recalculent tout seuls.
 - **Ton e-mail et tes réseaux** se remplissent dans `adem/js/reglages.js`. Tant qu'une ligne est vide, le lien reste caché.
 - **Le personnage** est sculpté en code dans `adem/outils/sculpter.mjs` (`node adem/outils/sculpter.mjs` pour le recalculer), puis habillé et animé dans `adem/js/avatar.js`. Aucun modèle 3D ni photo importés.
 

@@ -17,13 +17,20 @@ const borne = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) 
 const RACINE = document.documentElement.dataset.racine ?? '../', chemin = (p) => RACINE + p;
 history.scrollRestoration = 'manual';
 
-/* ---------- 1. Contenus tirés de js/projets.js ---------- */
-const P = window.PROJETS, NP = P.length, deux = (n) => String(n).padStart(2, '0'), sur = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/* ---------- 1. Contenus tirés de js/projets.js ----------
+   P : tous les projets, les vrais d'abord   V : les vrais (en orbite)   les fictifs vont sur le mur */
+const P = [...window.PROJETS].sort((a, b) => !!b.reel - !!a.reel), V = P.filter((p) => p.reel), NP = V.length, NF = P.length - NP, PAS = .73, deux = (n) => String(n).padStart(2, '0'), sur = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const lum = (h) => { const c = new T.Color(h); return .2126 * c.r + .7152 * c.g + .0722 * c.b; }, contraste = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
 P.forEach((p) => { p.e = contraste(p.couleur, p.encre) >= 4.5 ? p.encre : contraste(p.couleur, '#ffffff') > contraste(p.couleur, '#0b0b0c') ? '#ffffff' : '#0b0b0c'; });
-$('#fiches').innerHTML = P.map((p, i) => `<article class="pj" style="--c:${p.couleur};--e:${p.e}"><p class="kick">${sur(p.type)} · ${p.annee}</p><h2>${sur(p.titre)}</h2><p>${sur(p.description)}</p><button class="btn" type="button" data-ouvre="${i}">Voir le projet</button></article>`).join('');
-$('#lignes').innerHTML = P.map((p, i) => `<li><button type="button" data-ouvre="${i}" style="--c:${p.couleur};--e:${p.e}"><small>${deux(i + 1)}</small><b>${sur(p.titre)}</b><small>${sur(p.type)}</small><small>${p.annee}</small></button></li>`).join('');
-$('#apercu').innerHTML = P.map((p) => `<img src="${chemin(p.image)}" alt="" loading="lazy">`).join(''); $('#tot').textContent = deux(NP);
+const infos = (p) => sur([p.reel ? (p.client === p.titre ? '' : p.client) : 'Projet fictif', p.type, p.annee].filter(Boolean).join(' · ')), debut = (t) => (t.match(/^.*?[.!?](?=\s[A-ZÀ-Ý«]|$)/s) || [t])[0];
+$('#projets').style.height = (1.8 + (NP - 1) * PAS) * 100 + 'vh';
+$('#fiches').innerHTML = V.map((p, i) => `<article class="pj${p.titre.length > 18 ? ' long' : ''}" style="--c:${p.couleur};--e:${p.e}"><p class="kick">${infos(p)}</p><h2>${sur(p.titre)}</h2><p>${sur(debut(p.description))}</p><button class="btn" type="button" data-ouvre="${i}">Voir le projet</button></article>`).join('');
+const groupe = (t, n, s) => `<li class="groupe"><h3>${t} <sup>${n}</sup></h3><p>${s}</p></li>`;
+$('#lignes').innerHTML = P.map((p, i) => (i === 0 && NP ? groupe('Mes projets', NP, 'Clients, stage, école et projets personnels.') : i === NP ? groupe('Projets fictifs', NF, "Clients inventés, pour m'entraîner.") : '') + `<li><button type="button" data-ouvre="${i}" style="--c:${p.couleur};--e:${p.e}"><small>${deux(i + 1)}</small><b>${sur(p.titre)}</b><small>${sur(p.reel ? p.client : 'Projet fictif')}</small><small>${sur(p.type)}</small><small>${p.annee}</small></button></li>`).join('');
+$('#apercu').innerHTML = P.map((p) => `<img data-src="${chemin(p.image)}" alt=""${p.reel ? '' : ' class="large"'}>`).join(''); $('#tot').textContent = deux(NP); $('#nl').textContent = P.length;
+/* le mur : trois rangées qui défilent, chacune répétée trois fois pour boucler sans trou */
+$('#nf').textContent = NF; if (!NF) $('#mur').hidden = true;
+$('#rangs').innerHTML = [0, 1, 2].map((r) => `<div class="rang">${P.map((p, i) => (p.reel || i % 3 !== r ? '' : `<button type="button" tabindex="-1" data-ouvre="${i}"><img data-src="${chemin(p.image)}" alt="" width="1200" height="800" decoding="async"><span>${sur(p.titre)}</span></button>`)).join('').repeat(3)}</div>`).join('');
 $('#mots').innerHTML = $('#mots').textContent.trim().split(' ').map((m) => `<span${/transformer|idée|image/.test(m) ? ' class="v"' : ''}>${m}</span>`).join(' ');
 { const m = ['Affiches', 'Bannières', 'Édition', 'Identité', 'Motion', 'Print', 'Web']; $('#b1').textContent = (m.join(' · ') + ' · ').repeat(4); $('#b2').textContent = ([...m].reverse().join(' · ') + ' · ').repeat(4); }
 { let d = ''; for (let i = 0; i <= 192; i++) { const a = i / 192 * Math.PI * 2, r = 45 + 5 * Math.abs(Math.cos(a * 8)) ** .6; d += (i ? 'L' : 'M') + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1); } $('#macaron').setAttribute('d', d + 'Z'); }
@@ -68,22 +75,22 @@ const charge = creerAvatar(rendu, '', leger).then((a) => { A = a; etui.add(a.g);
 charge.then(() => images).then(() => prets());
 
 /* affiches en orbite */
-const gA = new T.PlaneGeometry(2, 3, 20, 1), orbite = P.map((p, i) => { const t = ch.load(chemin(p.image)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
+const gA = new T.PlaneGeometry(2, 3, 20, 1), orbite = V.map((p, i) => { const t = ch.load(chemin(p.image)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
   const u = { tI: { value: t }, uC: { value: new T.Color(p.couleur) }, uB: { value: 0 }, uO: { value: 0 }, uL: { value: 1 }, uS: { value: 0 } };
   const m = new T.Mesh(gA, new T.ShaderMaterial({ uniforms: u, side: 2, transparent: true, toneMapped: false, vertexShader: 'varying vec2 v;uniform float uB;void main(){v=uv;vec3 p=position;p.z-=uB*p.x*p.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
     fragmentShader: 'varying vec2 v;uniform sampler2D tI;uniform vec3 uC;uniform float uO,uL,uS;void main(){vec2 q=abs(v-.5)*vec2(2.,3.)-vec2(1.,1.5)+.07;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.07,a=smoothstep(.006,-.006,d)*uO;if(a<.01)discard;vec3 c=texture2D(tI,(v-.5)*(1.-uS*.05)+.5).rgb;c*=uL;c+=uC*smoothstep(-.03,-.004,d)*.25;gl_FragColor=vec4(c,a);\n#include <colorspace_fragment>\n}' }));
   m.visible = false; m.userData.i = i; prod.add(m); return { m, u }; });
 
-/* mondes : 0 accueil, 1 parcours, puis un par projet, puis terrains et contact */
-const MONDES = [{ t: 0, cont: '#a9c6ff', cle: '#fff0de' }, { t: 1, cont: '#ff9fb8', cle: '#ffe6da' }, ...P.map((p) => { const c = new T.Color(p.couleur), h = {}; c.getHSL(h); const v = new T.Color().setHSL(h.h, Math.min(1, h.s * 1.05), borne(h.l, .30, .62)); return { t: 0, c: v, cont: '#' + v.clone().lerp(new T.Color('#fff'), .25).getHexString(), cle: '#fff3e6' }; }), { t: 2, cont: '#dcefc6', cle: '#fffaf0' }, { t: 0, cont: '#a9c6ff', cle: '#fff0de' }];
-const M_TERR = NP + 2, M_FIN = NP + 3; MONDES.forEach((m) => { m.cont = new T.Color(m.cont); m.cle = new T.Color(m.cle); });
+/* mondes : 0 accueil, 1 parcours, puis un par vrai projet, puis le mur, terrains et contact */
+const MONDES = [{ t: 0, cont: '#a9c6ff', cle: '#fff0de' }, { t: 1, cont: '#ff9fb8', cle: '#ffe6da' }, ...V.map((p) => { const c = new T.Color(p.couleur), h = {}; c.getHSL(h); const v = new T.Color().setHSL(h.h, Math.min(1, h.s * 1.05), borne(h.l, .30, .62)); return { t: 0, c: v, cont: '#' + v.clone().lerp(new T.Color('#fff'), .25).getHexString(), cle: '#fff3e6' }; }), { t: 1, cont: '#ff9fb8', cle: '#ffe6da' }, { t: 2, cont: '#dcefc6', cle: '#fffaf0' }, { t: 0, cont: '#a9c6ff', cle: '#fff0de' }];
+const M_MUR = NP + 2, M_TERR = NP + 3, M_FIN = NP + 4; MONDES.forEach((m) => { m.cont = new T.Color(m.cont); m.cle = new T.Color(m.cle); });
 
 /* ---------- 3. Parcours ----------
    Chaque étape : section, avancée en hauteurs d'écran, puis ce qui change (le reste garde sa valeur).
    x,y : place à l'écran (-1..1)   h : taille (part d'écran par unité)   fx,fy,fz : le point du corps placé en x,y
    ry,rx : rotations   sui : part du regard suivie   lx,ly : regard imposé   sr : sourire   sc : sourcils
    mo : monde   so : assombrir   la,ec : lettres   ro,av,vo : rochers, premier plan, brume   fl : flou   ex : vue éclatée   or,po : affiches */
-let pistes = {}, haut = {}; const SECTIONS = ['top', 'definition', 'parcours', 'projets', 'liste', 'terrains', 'contact'];
+let pistes = {}, haut = {}; const SECTIONS = ['top', 'definition', 'parcours', 'projets', 'mur', 'liste', 'terrains', 'contact'];
 function parcours() {
   const m = mob(), d = (a, b) => (m ? b : a), c = (n) => (PATCH ? PATCH[n].c : [0, -2.6, .7]), ph = $('.phrase').getBoundingClientRect().top + scrollY;
   const patch = (n, h, x, y, ry) => { const p = c(n); return { fx: p[0], fy: p[1], fz: p[2], h, x, y, ry, rx: .02 }; }, tete = { fx: 0, fy: -.15, fz: 0 };
@@ -99,8 +106,9 @@ function parcours() {
     ['parcours', 4.80, { ...tete, x: d(.42, 0), y: d(.12, .42), h: d(.30, .20), ry: -.10, rx: 0, sr: 1, sc: 1, sui: .8, ly: 0, fl: 0, vo: .5 }], ['parcours', 5.4, { ry: .05 }],
     ['phrase', -.1, { x: d(.54, 0), y: d(-.44, -.62), h: d(.27, .17), sr: .7, sc: 0, so: .25, ro: .8, vo: d(.8, .3) }], ['phrase', .6, { y: d(-.22, -.46), ry: -.25, sui: 1 }],
     ['projets', -.25, { mo: 1, or: 0, po: 0 }], ['projets', .25, { mo: 2, x: d(.10, 0), y: d(.13, .42), h: d(.178, .118), ry: .10, or: 1, so: .30, ro: .5, vo: .7, sui: .45, lx: d(.45, .1), sr: .8, po: 0 }],
-    ['projets', .45, { po: 0 }], ['projets', 7.75, { po: NP - 1, mo: NP + 1 }],
-    ['liste', .9, { or: 1, mo: NP + 1 }], ['liste', .91, { or: 0, mo: M_TERR, po: NP - 1, x: 0, y: .06, h: d(.16, .125), fx: 0, fy: -1.0, fz: 0, ry: -.5, so: 0, ro: 1, vo: .75, lx: 0, sui: .8, sr: .7 }],
+    ['projets', .45, { po: 0 }], ['projets', .45 + (NP - 1) * PAS, { po: NP - 1, mo: NP + 1 }],
+    ['mur', -.8, { or: 1, mo: NP + 1 }], ['mur', -.1, { or: 0, mo: M_MUR, ...tete, x: 0, y: d(-.62, -.24), h: d(.172, .125), ry: -.25, rx: -.24, so: .72, ro: .5, vo: d(.35, .5), sui: .3, lx: 0, ly: -1, sr: .9, sc: .6 }], ['mur', 1.6, { ry: .25, rx: -.28, sr: 1 }],
+    ['liste', .9, { mo: M_MUR }], ['liste', .91, { rx: 0, ly: 0, sc: 0, mo: M_TERR, po: NP - 1, x: 0, y: .06, h: d(.16, .125), fx: 0, fy: -1.0, fz: 0, ry: -.5, so: 0, ro: 1, vo: .75, lx: 0, sui: .8, sr: .7 }],
     ['terrains', -.2, { ex: 0, ry: -.4 }], ['terrains', .25, { ex: 0 }], ['terrains', 1.15, { ex: 1, ry: .1, h: d(.150, .104), y: d(.03, -.10) }], ['terrains', 2.45, { ex: 1, ry: .35, sui: .8 }],
     ['terrains', 3.0, { ex: 0, ry: 0, mo: M_TERR }], ['contact', -.35, { mo: M_TERR }],
     ['contact', .25, { mo: M_FIN, ...tete, x: 0, y: d(-.02, -.02), h: d(.19, .125), la: 1, ec: .5, av: 1, vo: .7, sr: .8, sc: .3, sui: 1, so: 0 }], ['contact', 1.3, { y: d(.08, -.02), ec: 0, h: d(.205, .135), sr: 1, sc: .5 }],
@@ -118,7 +126,7 @@ function taille() {
 
 /* ---------- 4. Boucle ---------- */
 let entree = 0, lettresVues = false, ouvert = false, ficheOuverte = false, actif = 0, survole = -1; const v3 = new T.Vector3(), rayon = new T.Raycaster(), v2 = new T.Vector2();
-const jauge = $('.jauge i'), nav = $('.nav'), mots = $$('#mots span'), etapes = $$('#pas li'), crans = $$('#crans li'), fiches = $$('.pj'), num = $('#num'), barre = $('.proj__n i'), b1 = $('#b1'), b2 = $('#b2'), legendes = $$('#pieces li').map((e) => ({ e, n: e.dataset.p })), traits = $('#traits');
+const jauge = $('.jauge i'), nav = $('.nav'), mots = $$('#mots span'), etapes = $$('#pas li'), crans = $$('#crans li'), fiches = $$('.pj'), num = $('#num'), barre = $('.proj__n i'), b1 = $('#b1'), b2 = $('#b2'), legendes = $$('#pieces li').map((e) => ({ e, n: e.dataset.p })), traits = $('#traits'), mur = $('#rangs'), rangs = $$('.rang'), ap = $('#apercu'), vues = [...ap.children];
 legendes.forEach((l) => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = '<path pathLength="1"/><circle r="3.5"/>'; traits.append(g); l.t = g.firstChild; l.r = g.lastChild; });
 const classe = (l, i) => l.forEach((e, k) => { e.classList.toggle('on', k === i); e.classList.toggle('suit', k > i); });
 const palier = (p) => { const i = Math.floor(p), f = p - i; return i + pas(.26, .78, f); };
@@ -127,7 +135,7 @@ function image(t, dt) {
   y = lenis ? lenis.animatedScroll : scrollY; vy = mix(vy, (y - der) / Math.max(dt, .001) / H, .15); der = y; if (!A) return;
   const a = 1 - Math.exp(-dt * 5), L = lire; souris.x += (souris.tx - souris.x) * a; souris.y += (souris.ty - souris.y) * a; U.uTemps.value = t; uPar.value.set(souris.x, souris.y); uDef.value = Math.sin(t * .1) * .1;
   // monde courant ; pendant les projets, il change en même temps que l'affiche
-  const or = L('or'), po = palier(borne(L('po'), 0, NP - 1)), rP = (y - haut.projets) / H; let mo = L('mo'); if (rP > .25 && y < haut.liste + H * .9) mo = 2 + po; const i0 = Math.min(MONDES.length - 2, Math.floor(mo)), fm = mo - i0, ma = MONDES[i0], mb = MONDES[i0 + 1];
+  const or = L('or'), po = palier(borne(L('po'), 0, NP - 1)), rP = (y - haut.projets) / H; let mo = L('mo'); if (rP > .25 && y < haut.mur - H * .8) mo = 2 + po; const i0 = Math.min(MONDES.length - 2, Math.floor(mo)), fm = mo - i0, ma = MONDES[i0], mb = MONDES[i0 + 1];
   U.uDe.value = ma.t; U.uVers.value = mb.t; U.uM.value = fm; ma.c ? U.uTA.value.set(ma.c.r, ma.c.g, ma.c.b, .92) : U.uTA.value.w = 0; mb.c ? U.uTB.value.set(mb.c.r, mb.c.g, mb.c.b, .92) : U.uTB.value.w = 0; if (ma.c) U.uTA.value.set(...ma.c.clone().convertLinearToSRGB().toArray(), .92); if (mb.c) U.uTB.value.set(...mb.c.clone().convertLinearToSRGB().toArray(), .92); U.uSombre.value = L('so');
   A.U.uCont.value.copy(ma.cont).lerp(mb.cont, fm); A.lumieres.contre.color.copy(A.U.uCont.value); A.lumieres.cle.color.copy(ma.cle).lerp(mb.cle, fm); const som = L('so'); A.lumieres.cle.intensity = 2.9 - som * .5; A.lumieres.contre.intensity = 2.0; A.U.uCont2.value = 1.15; prod.environmentIntensity = .95 - som * .25;
 
@@ -143,7 +151,7 @@ function image(t, dt) {
   orbite.forEach((o, i) => { const e = i - po, op = or * borne(4.6 - Math.abs(e)); o.m.visible = op > .01; if (!o.m.visible) return;
     const th = e >= 0 ? (m ? .0 : .98) + e * (m ? .75 : .66) : e > -1 ? (m ? .0 : .98) + e * (m ? 2.4 : 3.1) : (m ? -2.4 : -2.12) + (e + 1) * .5, w = Math.exp(-((e / .34) ** 2)), arr = 1 - Math.cos(th);
     const px = Math.sin(th) * RR * (m ? .95 : 1.12), pz = Math.cos(th) * RR * .8, py = -e * (e > 0 ? .30 : .55) - .1 + Math.sin(t * .7 + i) * .06;
-    o.m.position.set(ax + mix(px, m ? 0 : AS * 5 - ax - (m ? 0 : 2.75), w), ay + mix(py, m ? -2.55 : -.75, w) - (1 - or) * 5, mix(pz, m ? 3.2 : 2.2, w)); o.m.rotation.set(-souris.y * .10 * w, mix(Math.sin(th) * -.45, m ? souris.x * .1 : -.20 + souris.x * .16, w), (1 - w) * .09 * Math.sin(i * 2)); const sc = mix(m ? .5 : .74, m ? .80 : 1.62, w) * mix(.5, 1, or); o.m.scale.setScalar(sc * (survole === i ? 1.04 : 1));
+    o.m.position.set(ax + mix(px * (e < 0 && !m ? .84 : 1), m ? 0 : AS * 5 - ax - (m ? 0 : 2.75), w), ay + mix(py, m ? -2.3 : -.75, w) - (1 - or) * 5, mix(pz, m ? 3.2 : 2.2, w)); o.m.rotation.set(-souris.y * .10 * w, mix(Math.sin(th) * -.45, m ? souris.x * .1 : -.20 + souris.x * .16, w), (1 - w) * .09 * Math.sin(i * 2)); const sc = mix(m ? .5 : .74, m ? .80 : 1.62, w) * mix(.5, 1, or); o.m.scale.setScalar(sc * (survole === i ? 1.04 : 1));
     o.u.uB.value = mix(.13, .015, w); o.u.uO.value = op; o.u.uL.value = mix(borne(1.05 - arr * .32, .35, 1), 1, w); o.u.uS.value = survole === i ? 1 : 0; o.m.renderOrder = pz > 0 ? 3 : 0; });
 
   // lettres
@@ -177,8 +185,12 @@ function interfaceDom(t, dt, po, or, mo) {
   // bandes
   const bh = (y - haut.phrase) / H; if (bh > -1.2 && bh < 1.8) { const w = b1.scrollWidth / 4; b1.style.transform = `translateX(${-((t * 60 + y * .5) % w)}px)`; b2.style.transform = `translateX(${((t * 60 + y * .5) % (b2.scrollWidth / 4)) - b2.scrollWidth / 4}px)`; }
   // projets
-  const vuP = or > .75 && y < haut.liste ? Math.round(po) : -1; if (vuP !== fiches.n) { classe(fiches, vuP); fiches.n = vuP; if (vuP >= 0) { actif = vuP; num.textContent = deux(vuP + 1); } } barre.style.setProperty('--k', (po + 1) / NP); barre.parentNode.style.opacity = barre.parentNode.nextElementSibling.style.opacity = borne(or * 3 - 2);
-  if (fin && or > .75 && y < haut.liste - H * .2 && !ficheOuverte) { const i = viser(souris.px, souris.py); if (i !== survole) { survole = i; document.body.classList.toggle('main', i >= 0); } } else if (survole >= 0) { survole = -1; document.body.classList.remove('main'); }
+  const vuP = or > .75 && y < haut.mur ? Math.round(po) : -1; if (vuP !== fiches.n) { classe(fiches, vuP); fiches.n = vuP; if (vuP >= 0) { actif = vuP; num.textContent = deux(vuP + 1); } } barre.style.setProperty('--k', (po + 1) / NP); barre.parentNode.style.opacity = barre.parentNode.nextElementSibling.style.opacity = borne(or * 3 - 2);
+  if (fin && or > .75 && y < haut.mur - H * .8 && !ficheOuverte) { const i = viser(souris.px, souris.py); if (i !== survole) { survole = i; document.body.classList.toggle('main', i >= 0); } } else if (survole >= 0) { survole = -1; document.body.classList.remove('main'); }
+  // mur : il bascule vers l'écran en arrivant, puis les rangées filent en sens contraires
+  if (!vues.ok && y > haut.projets - H) { vues.ok = true; $$('img[data-src]').forEach((v) => { v.src = v.dataset.src; }); }
+  const rm = (y - haut.mur) / H; if (rm > -1.05 && rm < 2.6 && !$('#mur').hidden) { const k = pas(-.95, .05, rm); mur.style.transform = `perspective(1100px) translateY(${(1 - k) * 46}vh) rotateX(${mix(62, -9, k)}deg) rotateZ(${mix(-7, 0, k)}deg)`;
+    rangs.forEach((e, i) => { const w = e.scrollWidth / 3, a = ((calme ? 0 : t * (22 + i * 7)) + (y - haut.mur + H) * (.30 + i * .08)) % w; e.style.transform = `translateX(${i % 2 ? a - w * 1.5 : -a - w * .5}px) skewX(${borne(vy * (i % 2 ? 3 : -3), -9, 9)}deg)`; }); }
   // terrains : les légendes accrochées au personnage
   const r = (y - haut.terrains) / H, vis = r > .3 && r < 3.1; if (vis || legendes.vis) { legendes.vis = vis; etui.updateMatrixWorld(); const ex = lire('ex'), m = mob(), mg = parseFloat(getComputedStyle($('#terrains')).paddingLeft), seul = Math.floor(borne((r - .8) / 1.7, 0, .999) * 5);
     legendes.forEach((l, i) => { const q = ANCRES[l.n], o = vis ? (m ? (i === seul ? borne((r - .7) * 6) * borne((2.6 - r) * 6) : 0) : borne((r - .75 - i * .10) * 4) * borne((2.7 - r) * 5)) : 0; l.o = mix(l.o || 0, o, calme ? 1 : 1 - Math.exp(-dt * 9)); if (l.o < .004) { l.e.style.opacity = 0; l.t.style.setProperty('--k', 0); l.r.setAttribute('r', 0); return; }
@@ -191,7 +203,7 @@ const viser = (px, py) => { if (px < 0) return -1; v2.set(px / W * 2 - 1, -(py /
 /* ---------- 5. Interactions ---------- */
 let lenis = null; if (!calme && window.Lenis) lenis = new window.Lenis({ lerp: .09, wheelMultiplier: .9 });
 const aller = (v, o = {}) => (lenis ? lenis.scrollTo(v, { duration: 1.8, ...o }) : scrollTo({ top: v }));
-const CIBLE = { parcours: .35, projets: .45, terrains: 1.3, contact: 1.3 }, versProjet = (i) => haut.projets + (.45 + i * 7.3 / (NP - 1)) * H;
+const CIBLE = { parcours: .35, projets: .45, terrains: 1.3, contact: 1.3 }, versProjet = (i) => haut.projets + (.45 + i * PAS) * H;
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-ouvre]'); if (b) return ouvrirFiche(+b.dataset.ouvre, e);
   const a = e.target.closest('a[href^="#"]'); if (a) { const id = a.getAttribute('href').slice(1); if (haut[id] === undefined) return; e.preventDefault(); const f = CIBLE[id] || 0; aller(haut[id] + f * H, { duration: 2.4 }); return; }
@@ -201,18 +213,18 @@ let yN = 0; addEventListener('scroll', () => { const n = scrollY; if (Math.abs(n
 addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; souris.px = e.clientX; souris.py = e.clientY; if (!calme) { souris.tx = e.clientX / W * 2 - 1; souris.ty = e.clientY / H * 2 - 1; } }, { passive: true });
 
 /* aperçu qui suit la souris dans l'index */
-const ap = $('#apercu'), vues = [...ap.children], pos = { x: 0, y: 0 };
-if (fin) { $('#lignes').addEventListener('pointerover', (e) => { const b = e.target.closest('button'); if (!b) return; ap.classList.add('vu'); vues.forEach((v, i) => v.classList.toggle('on', i === +b.dataset.ouvre)); }); $('#lignes').addEventListener('pointerleave', () => ap.classList.remove('vu')); }
+const pos = { x: 0, y: 0 };
+if (fin) { $('#lignes').addEventListener('pointerover', (e) => { const b = e.target.closest('button'); if (!b) return; ap.classList.add('vu'); ap.classList.toggle('large', !P[b.dataset.ouvre].reel); vues.forEach((v, i) => v.classList.toggle('on', i === +b.dataset.ouvre)); }); $('#lignes').addEventListener('pointerleave', () => ap.classList.remove('vu')); }
 
 /* fiche d'un projet */
 const fiche = $('#fiche'), dedans = $('.fiche__in');
 function ouvrirFiche(i, e) {
-  const p = P[i], s = P[(i + 1) % NP], g = p.galerie || [{ image: p.image, legende: '' }]; const deja = fiche.open;
+  const p = P[i], n = (i + 1) % P.length, s = P[n], g = p.galerie || [{ image: p.image, legende: '' }]; const deja = fiche.open;
   fiche.style.setProperty('--c', p.couleur); fiche.style.setProperty('--e', p.e); fiche.style.setProperty('--x', (e?.clientX || W / 2) + 'px'); fiche.style.setProperty('--y', (e?.clientY || H / 2) + 'px'); fiche.setAttribute('data-lenis-prevent', '');
-  dedans.innerHTML = `<button class="fiche__x" type="button" aria-label="Fermer le projet">✕</button><div class="fiche__h"><div><p class="kick">${sur(p.type)} · ${p.annee}</p><h2 id="fiche-t">${sur(p.titre)}</h2></div><p>${sur(p.description)}</p></div><div class="fiche__g${p.galerie ? '' : ' une'}">${g.map((m) => `<figure><img src="${chemin(m.image)}" alt="${sur(m.legende || p.titre)}" loading="lazy">${m.legende ? `<figcaption>${sur(m.legende)}</figcaption>` : ''}</figure>`).join('')}</div><button class="fiche__s" type="button" data-ouvre="${(i + 1) % NP}"><small>Projet suivant</small>${sur(s.titre)} →</button>`;
+  dedans.innerHTML = `<button class="fiche__x" type="button" aria-label="Fermer le projet">✕</button><div class="fiche__h${p.titre.length > 18 ? ' long' : ''}"><div><p class="kick">${infos(p)}</p><h2 id="fiche-t">${sur(p.titre)}</h2></div><p>${sur(p.description)}</p></div><div class="fiche__g">${g.map((m) => `<figure${m.demi ? ' class="demi"' : ''}>${m.video ? `<video src="${chemin(m.video)}" poster="${chemin(m.image)}" controls loop muted playsinline preload="metadata"${calme ? '' : ' autoplay'} aria-label="${sur(m.legende)}"></video>` : `<img src="${chemin(m.image)}" alt="${sur(m.legende || p.titre)}" loading="lazy">`}${m.legende ? `<figcaption>${sur(m.legende)}</figcaption>` : ''}</figure>`).join('')}</div><button class="fiche__s" type="button" data-ouvre="${n}"><small>Projet suivant</small>${sur(s.titre)} →</button>`;
   fiche.classList.remove('ferme'); if (!deja) { lenis?.stop(); fiche.showModal(); } else { fiche.style.animation = 'none'; fiche.offsetWidth; fiche.style.animation = ''; } fiche.scrollTop = 0; ap.classList.remove('vu'); setTimeout(() => { ficheOuverte = fiche.open; }, 900); fiche.i = i;
 }
-const fermer = () => { if (!fiche.open || fiche.classList.contains('ferme')) return; ficheOuverte = false; fiche.classList.add('ferme'); setTimeout(() => { fiche.close(); fiche.classList.remove('ferme'); lenis?.start(); }, calme ? 20 : 480); };
+const fermer = () => { if (!fiche.open || fiche.classList.contains('ferme')) return; ficheOuverte = false; fiche.classList.add('ferme'); setTimeout(() => { fiche.close(); dedans.replaceChildren(); fiche.classList.remove('ferme'); lenis?.start(); }, calme ? 20 : 480); };
 fiche.addEventListener('click', (e) => { if (e.target.closest('.fiche__x')) fermer(); }); fiche.addEventListener('cancel', (e) => { e.preventDefault(); fermer(); });
 
 let tT; const dire = (t) => { const e = $('#toast'); e.textContent = t; e.classList.add('vu'); clearTimeout(tT); tT = setTimeout(() => e.classList.remove('vu'), 3600); };
