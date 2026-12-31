@@ -34,7 +34,7 @@ $('#fiches').innerHTML = V.map((p) => `<article class="pj${p.titre.length > 18 ?
 $('#lignes').innerHTML = P.map((p, i) => `<li><button type="button" data-ouvre="${i}" style="--c:${p.couleur};--e:${p.e}"><small>${deux(i + 1)}</small><b>${sur(p.titre)}</b><small>${sur(p.type)}</small><small>${p.annee}</small></button></li>`).join('');
 $('#apercu').innerHTML = P.map((p) => `<img data-src="${chemin(p.image)}" alt=""${p.haut ? '' : ' class="large"'}>`).join(''); $('#tot').textContent = deux(NV); $('#nl').textContent = P.length; $('#reste').textContent = P.length - NV; $('#nv').textContent = P.length;
 { const m = ['Affiches', 'Bannières', 'Édition', 'Identité', 'Motion', 'Print', 'Web']; $('#b1').textContent = (m.join(' · ') + ' · ').repeat(4); $('#b2').textContent = ([...m].reverse().join(' · ') + ' · ').repeat(4); }
-$('#reseaux').innerHTML = Object.entries(CONTACT).filter(([k, v]) => v && k !== 'email').map(([k, v]) => `<a href="${sur(v)}" rel="noopener" target="_blank">${k[0].toUpperCase() + k.slice(1)}</a>`).join('');
+$('#reseaux').innerHTML = (CONTACT.email ? `<a href="mailto:${sur(CONTACT.email)}">${sur(CONTACT.email)}</a>` : '') + Object.entries(CONTACT).filter(([k, v]) => v && k !== 'email').map(([k, v]) => `<a href="${sur(v)}" rel="noopener" target="_blank">${k[0].toUpperCase() + k.slice(1)}</a>`).join('');
 
 /* ---------- 2. Scènes ---------- */
 const cv = $('#scene'); let rendu;
@@ -261,7 +261,7 @@ const fermer = () => cacher(fiche, () => dedans.replaceChildren());
 fiche.addEventListener('click', (e) => { if (e.target.closest('.fiche__x')) fermer(); }); fiche.addEventListener('cancel', (e) => { e.preventDefault(); fermer(); });
 
 let tT; const dire = (t) => { const e = $('#toast'); e.textContent = t; e.classList.add('vu'); clearTimeout(tT); tT = setTimeout(() => e.classList.remove('vu'), 3600); };
-$('#ecrire').addEventListener('click', () => { clin(); if (PATCH) for (const n in PATCH) PATCH[n].v = 5; if (CONTACT.email) location.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent('Proposition de stage')}`; else dire('Mon adresse arrive ici très bientôt.'); });
+$('#ecrire').addEventListener('click', () => { clin(); if (PATCH) for (const n in PATCH) PATCH[n].v = 5; if (CONTACT.email) { navigator.clipboard?.writeText(CONTACT.email).then(() => dire('Adresse copiée, à très vite !'), () => {}); location.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent('Proposition de stage')}`; } else dire('Mon adresse arrive ici très bientôt.'); });
 const son = $('.son'); son.addEventListener('click', () => { const on = son.getAttribute('aria-pressed') !== 'true'; son.setAttribute('aria-pressed', on); vent(on); }); document.addEventListener('visibilitychange', () => { if (son.getAttribute('aria-pressed') === 'true') vent(!document.hidden); });
 
 const vus = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting && ouvert) e.target.classList.add('vu'); else if (!e.isIntersecting && e.boundingClientRect.top > 0) e.target.classList.remove('vu'); }), { rootMargin: '0px 0px -7% 0px' });
