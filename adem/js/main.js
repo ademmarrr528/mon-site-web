@@ -171,7 +171,7 @@ function image(t, dt) {
   pan.g.visible = pa > .002; if (y > haut.phrase - H && pan.vues !== VUES) { pan.vues = VUES; (async () => { for (const vue of VUES) await pan.prendre(vue).fini; })(); }
   if (pan.g.visible) { const e = 1 - pa; pan.maj(VUES, q, 3, (y > haut.plus - H * 1.5 ? 1 : -1) * e * e * (3 - 2 * e)); pan.C.uV.value = mix(pan.C.uV.value, borne(vy * .16, -.55, .55), a); pan.C.uS.value = mix(pan.C.uS.value, survole ? 1 : 0, a); pan.g.position.set(PL.x * KZ, PL.y * KZ + Math.sin(t * .6) * .03, -SZ); pan.g.rotation.set(-souris.y * .03, (m ? 0 : -.05) + souris.x * (m ? .02 : .05) + Math.sin(t * .4) * .008, 0); }
   // galerie : visible par la pupille, puis plein écran
-  if (y > haut.plus - H * 2) gal.charger();
+  if (y > haut.plus - H * 5) gal.charger();
   const dedansOeil = rayonP > 14; if (dedansOeil) { gal.maj(t, dt, (y - haut.galerie) / H * 5.5); const G = gal.C; G.uPC.value.set((x * .5 + .5) * W * DPR, (yy * .5 + .5) * H * DPR); G.uPR.value = rayonP * DPR; G.uPA.value = pas(18, 80, rayonP); G.uE.value = mix(.68, 1, doux(borne(rayonP / diag * 1.1))); if (!prise.on) { gal.x += prise.vx * dt; gal.y += prise.vy * dt; const fr = Math.exp(-dt * 3.2); prise.vx *= fr; prise.vy *= fr; } }
 
   // lettres

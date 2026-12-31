@@ -128,7 +128,7 @@ Une deuxième version du portfolio, entièrement en 3D. Un personnage de dessin 
 | Parcours | gros plans sur le hoodie : un patch se colle à chaque étape |
 | Projets | 5 projets, un seul à la fois, sur une grande carte aux coins ronds : 3 images chacun, et la vallée prend leur couleur |
 | Voir plus | « Vous voulez en voir plus ? » : clin d'œil, puis la caméra plonge dans sa pupille |
-| Galerie | dans l'œil, un mur sans fin des 37 projets, à attraper et faire glisser, et la liste complète |
+| Galerie | dans l'œil, un mur sans fin des 12 projets (3 visuels chacun), à attraper et faire glisser, et la liste complète |
 | Contact | on ressort de l'œil, retour à l'accueil |
 
 - **Tes projets** sont dans `adem/js/projets.js` (l'autre site garde sa propre liste, `js/projets.js`). `haut: true` = la couverture est en hauteur (800 × 1200 px), sinon en largeur (1200 × 800 px). Le mode d'emploi est en haut du fichier.
