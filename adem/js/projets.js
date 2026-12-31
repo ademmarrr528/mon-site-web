@@ -23,7 +23,7 @@
    - image   : la couverture, visible dans la galerie de l'œil
    - mur     : 2 autres images du projet pour la galerie de l'œil, par leur
                numéro dans galerie (la première est 0). Elles sont en largeur
-               3:2 ; [7, 1] = l'image 7 au format carré.
+               3:2 ; [7, 1] = l'image 7 au format carré, [7, 4 / 3] = en hauteur.
                Sans cette ligne : les 2 premières images de galerie.
    - haut    : true si la couverture est en hauteur 2:3 (800 × 1200 px).
                Sans cette ligne, elle est en largeur 3:2 (1200 × 800 px).
@@ -137,6 +137,26 @@ window.PROJETS = [
       { image: 'assets/projets/ufo-street/mise-en-situation.webp', legende: 'Les deux affiches, collées côte à côte' },
       { image: 'assets/projets/ufo-street/affiche-basket.webp', demi: true, legende: 'Affiche 1 : le basket 3x3, en sable' },
       { image: 'assets/projets/ufo-street/affiche-freestyle.webp', demi: true, legende: 'Affiche 2 : le freestyle, en bleu-gris' },
+    ],
+  },
+  {
+    titre: 'Affiches F1',
+    mur: [[2, 4 / 3], [3, 4 / 3]],
+    type: 'Affiches, sport automobile',
+    annee: 2026,
+    haut: true,
+    image: 'assets/projets/affiches-f1/couverture-portrait.webp',
+    couleur: '#f07a1a',
+    encre: '#140a03',
+    description: "Cinq affiches autour de la Formule 1, au même format. Un casque ou un portrait en très grand, la monoplace au premier plan, et un décor qui raconte la course : l'enseigne de Las Vegas, l'orage sur Singapour, l'arc de triomphe de Barcelone. Concept non officiel.",
+    galerie: [
+      { image: 'assets/projets/affiches-f1/mise-en-situation.webp', legende: 'Les cinq affiches, accrochées en série' },
+      { image: 'assets/projets/affiches-f1/piastri.webp', demi: true, legende: "Oscar Piastri, sous l'orage à Singapour" },
+      { image: 'assets/projets/affiches-f1/las-vegas.webp', demi: true, legende: 'Las Vegas, la Ferrari n° 44' },
+      { image: 'assets/projets/affiches-f1/norris.webp', demi: true, legende: "Lando Norris, Grand Prix d'Espagne" },
+      { image: 'assets/projets/affiches-f1/mercedes.webp', demi: true, legende: 'Mercedes-AMG, au soleil couchant' },
+      { image: 'assets/projets/affiches-f1/verstappen.webp', demi: true, legende: 'Max Verstappen, quatre fois champion du monde' },
+      { image: 'assets/projets/affiches-f1/de-pres.webp', demi: true, legende: 'La série, de plus près' },
     ],
   },
   {
