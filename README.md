@@ -32,6 +32,7 @@ js/son.js           → la musique d'ambiance (générée en direct)
 assets/projets/     → les visuels des projets (affiches provisoires)
 assets/img/         → les photos d'ambiance (provisoires)
 archives/           → mon premier exercice de grille CSS
+bruma/              → site concept en 3D, à part du portfolio (voir plus bas)
 ```
 
 ## Les sections de la page (dans l'ordre)
@@ -94,3 +95,20 @@ Les photos de `assets/img/` viennent de [Lorem Picsum](https://picsum.photos/), 
 - [ ] Mettre ta photo détourée dans le pied de page : un PNG sans fond, à mettre dans `assets/img/` à la place de `portrait-provisoire.svg` (et changer le nom dans `index.html`)
 - [ ] Personnaliser : ce qu'on garde, ce qu'on change, ce qu'on ajoute (Lando Norris, Aengel…)
 - [x] Mettre le site en ligne (GitHub Pages, gratuit) : https://ademmarrr528.github.io/mon-site-web/
+
+## Le site concept BRUMA (`bruma/`)
+
+Une page produit en 3D pour une marque fictive, accessible à l'adresse `/bruma/`. C'est un exercice de reproduction : le concept, la mise en page, les textes visibles et les animations viennent d'une [vidéo de @webloved](https://www.tiktok.com/@webloved/video/7720716433621077270). À citer si tu montres ce projet. Le code, le produit en 3D et les décors ont été refaits de zéro, sans reprendre ses fichiers.
+
+| Fichier | Rôle |
+| --- | --- |
+| `index.html`, `style.css` | Textes et mise en page |
+| `js/main.js` | Les décors, le parcours du produit au scroll (tableau `E`) et les interactions |
+| `js/produit.js` | Les neuf pièces de l'objet, modélisées en code avec Three.js |
+| `js/intro.js` | La dalle gravée au laser puis brisée |
+| `js/logo.js` | Le dessin des lettres BRUMA |
+| `js/vent.js` | Le son du vent, généré en direct |
+| `outils/` | Les scripts qui ont calculé les images de `img/` (inutiles pour afficher le site) |
+| `vendor/` | Three.js, GSAP et Lenis, copiés sur place |
+
+Ajouter `?direct` à l'adresse saute l'intro.

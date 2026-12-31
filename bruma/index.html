@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BRUMA One · Mist, cut from stone</title>
+<meta name="description" content="Concept product site: a fictional pocket vaporizer, taken apart by scroll in real-time 3D.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -10 120 120'><rect x='-12' y='-10' width='120' height='120' rx='26'/><path fill='white' transform='translate(16 16) scale(.68)' d='M0 4Q0 0 4 0H60C80 0 88 12 88 25C88 36 82 42 70 44C45 48 25 52 0 54ZM0 62C28 59 50 54 78 50C90 55 95 64 95 74C95 90 84 100 64 100H4Q0 100 0 96Z'/></svg>">
+<link rel="preload" href="fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<a class="skip" href="#anatomy">Skip to content</a>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<!-- INTRO : la dalle gravée au laser, puis brisée -->
+<div class="intro" id="intro" aria-hidden="true">
+  <canvas id="etincelles"></canvas>
+  <svg id="dalle" viewBox="-20 -20 572 141"></svg>
+  <span class="intro__num">0</span>
+  <button class="intro__skip" type="button" tabindex="-1">Skip</button>
+</div>
+
+<header class="nav" data-ton="sombre">
+  <a class="nav__logo" href="#top" aria-label="BRUMA, back to top"><svg viewBox="0 0 95 100"><path fill="currentColor" d="M0 4Q0 0 4 0H60C80 0 88 12 88 25C88 36 82 42 70 44C45 48 25 52 0 54ZM0 62C28 59 50 54 78 50C90 55 95 64 95 74C95 90 84 100 64 100H4Q0 100 0 96Z"/></svg></a>
+  <nav aria-label="Main"><a href="#anatomy">Anatomy</a><a href="#finishes">Finishes</a><a href="#pods">Pods</a><a href="#questions">Questions</a></nav>
+  <div class="nav__fin">
+    <button class="son" type="button" aria-pressed="false" aria-label="Wind sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" fill="currentColor"/><path class="son__on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="son__off" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+    <a class="btn btn--s" href="#reserve">Reserve</a>
+  </div>
+</header>
+<div class="jauge" aria-hidden="true"><i></i></div>
+
+<main>
+<section class="s hero" id="top">
+  <div class="hero__bas">
+    <h1 class="t2 rv"><span class="sr">BRUMA One. </span><span class="l"><span>Mist, cut</span></span><span class="l"><span>from stone.</span></span></h1>
+    <div class="hero__txt fd"><p>Bruma One is a pocket vaporizer in a solid aluminium shell. No button and no screen, only a line of light that wakes when you breathe.</p><p class="rang"><a class="btn" href="#reserve">Reserve, €49</a><a class="lien" href="#anatomy">See inside</a></p></div>
+  </div>
+</section>
+
+<section class="s wake" id="wake">
+  <div class="colle duo">
+    <div><h2 class="t1 rv"><span class="l"><span>It wakes</span></span><span class="l"><span>when you</span></span><span class="l"><span>breathe.</span></span></h2>
+      <button class="souffle fd" type="button"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27"/><circle class="souffle__p" cx="30" cy="30" r="27" pathLength="1"/></svg><span>Hold to breathe in</span></button></div>
+    <div class="wake__d fd"><p>There’s no button to find. A pressure sensor reads every breath, the seam lights up, and the coil is warm in 0.04 seconds.</p>
+      <dl class="mes"><div><dt>Coil</dt><dd><b id="m-coil">24</b> °C</dd></div><div><dt>Breath</dt><dd><b id="m-souffle">0.0</b> s</dd></div></dl></div>
+  </div>
+</section>
+
+<section class="s anat" id="anatomy">
+  <div class="colle">
+    <div class="duo duo--haut"><h2 class="t2 rv"><span class="l"><span>Nine parts.</span></span><span class="l"><span>Nothing glued.</span></span></h2>
+    <p class="note fd">Every piece unclips. When the battery gets old you change the battery, not the device.</p></div>
+    <ul class="pieces" id="pieces">
+      <li data-p="base" data-c="h"><b>Base</b>Polished steel, USB-C, full in 35 minutes</li>
+      <li data-p="coque" data-c="b"><b>Shell</b>Aluminium, 1 mm wall, bead-blasted</li>
+      <li data-p="chassis" data-c="h"><b>Frame</b>Glass-filled nylon, clips in</li>
+      <li data-p="batterie" data-c="b"><b>Battery</b>850 mAh, changes in two minutes</li>
+      <li data-p="carte" data-c="H"><b>Board</b>Breath sensor, heat and charge control</li>
+      <li data-p="joint" data-c="b"><b>Seal</b>Silicone, stops pocket leaks</li>
+      <li data-p="anneau" data-c="h"><b>Light ring</b>Four LEDs behind one diffuser</li>
+      <li data-p="resist" data-c="B"><b>Coil</b>Ceramic, 1.0 Ω, about two weeks</li>
+      <li data-p="pod" data-c="H"><b>Pod</b>2 ml, clear, refillable</li>
+    </ul>
+  </div>
+</section>
+
+<section class="s puce" id="chip">
+  <div class="colle milieu"><div><h2 class="t2 rv"><span class="l"><span>It knows</span></span><span class="l"><span>when to stop.</span></span></h2>
+  <p class="note note--g fd">One chip checks the coil on every breath. Too hot, too dry or too long, and it cuts the power before you taste it.</p></div></div>
+</section>
+
+<section class="s finis" id="finishes" aria-label="Finishes">
+  <article data-f="0"><h2 class="t0">Basalt</h2><p>Bare aluminium, blasted until it stops shining. Cold when you pick it up.</p></article>
+  <article data-f="1"><h2 class="t0">Bloom</h2><p>Satin rose over a copper base. It changes with the light, like the thing it’s named after.</p></article>
+  <article data-f="2" class="noir"><h2 class="t0">Moss</h2><p>Deep olive, matte, with a pale steel base. The quiet one.</p></article>
+  <div class="choix" role="group" aria-label="Choose a finish"><button type="button" data-f="0"><i></i>Basalt</button><button type="button" data-f="1"><i></i>Bloom</button><button type="button" data-f="2"><i></i>Moss</button></div>
+</section>
+
+<section class="s clair lentille" id="lens">
+  <div class="colle"><h2 class="t2 rv"><span class="l"><span>See</span></span><span class="l"><span>through it.</span></span></h2>
+  <p class="note note--g fd">Move across the device. The lens shows what the shell hides.</p>
+  <p class="tags fd" id="tags"><span data-p="resist">Ceramic coil</span><span data-p="carte">Breath sensor</span><span data-p="batterie">850 mAh cell</span></p></div>
+</section>
+<div class="loupe" id="loupe" aria-hidden="true"></div>
+
+<section class="s clair details" aria-label="Details">
+  <figure class="rond a"><img src="img/macro-joint.webp" alt="Close-up of the slanted seam between pod and shell" loading="lazy" width="900" height="900"><figcaption><mark>0.4 mm</mark> The gap all the way round the seam. Light gets out, liquid doesn’t.</figcaption></figure>
+  <figure class="rond b"><img src="img/macro-base.webp" alt="Close-up of the steel base" loading="lazy" width="900" height="900"><figcaption><mark>USB-C</mark> Sunk into the base, so it stands up straight on a table.</figcaption></figure>
+  <figure class="rond c"><img src="img/macro-puce.webp" alt="Close-up of the control chip" loading="lazy" width="900" height="900"><figcaption><mark>One chip</mark> It reads the coil, the cell and your breath.</figcaption></figure>
+  <figure class="rond d"><img src="img/macro-pod.webp" alt="Close-up of the clear pod" loading="lazy" width="900" height="900"><figcaption><mark>No edges</mark> The mouthpiece follows the same curve as the seam.</figcaption></figure>
+  <i class="croix" style="left:62%;top:9%"></i><i class="croix" style="left:94%;top:31%"></i><i class="croix" style="left:6%;top:66%"></i><i class="croix" style="left:88%;top:88%"></i><i class="croix" style="left:47%;top:52%"></i>
+</section>
+
+<section class="s clair fiche" id="spec">
+  <div class="poids"><p class="poids__n"><span id="poids">59</span> g</p><p>About the same as an egg.</p></div>
+  <div class="sticker"><svg viewBox="0 0 120 34" aria-hidden="true"><path fill="currentColor" d="M0 0h3v34H0zM5 0h1v34H5zM8 0h4v34H8zM14 0h2v34h-2zM18 0h1v34h-1zM21 0h5v34h-5zM28 0h2v34h-2zM32 0h1v34h-1zM35 0h3v34h-3zM41 0h1v34h-1zM44 0h4v34h-4zM50 0h2v34h-2z"/><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="98" cy="17" r="15"/><ellipse cx="98" cy="17" rx="6.5" ry="15"/><path d="M83 17h30M86 9h24M86 25h24"/></g></svg><b>Battery inside.<br>Keep it out of the bin.</b></div>
+  <dl class="specs"><div><dt>Size</dt><dd>118 × 25 × 12 mm</dd></div><div><dt>Battery</dt><dd>850 mAh, replaceable</dd></div><div><dt>Charge</dt><dd>35 min, USB-C</dd></div><div><dt>Pod</dt><dd>2 ml, refillable</dd></div><div><dt>Coil</dt><dd>1.0 Ω ceramic</dd></div><div><dt>Power</dt><dd>Up to 14 W, automatic</dd></div><div><dt>Nicotine</dt><dd>0, 10 or 20 mg/ml</dd></div><div><dt>In the box</dt><dd>Device, empty pod, cable</dd></div></dl>
+</section>
+
+<section class="s clair pods" id="pods">
+  <div class="colle milieu"><div class="pods__c"><h2 class="t2 rv"><span class="l"><span>Three liquids.</span></span><span class="l"><span>No sweets.</span></span></h2>
+    <div class="carte" role="radiogroup" aria-label="Liquid">
+      <button type="button" role="radio" aria-checked="true" data-l="0"><i style="--c:#1d6a72"></i><b>Cold Slate</b><span>Menthol and wet stone</span></button>
+      <button type="button" role="radio" aria-checked="false" data-l="1"><i style="--c:#8f2a12"></i><b>Black Tea</b><span>Smoked leaf, a little bergamot</span></button>
+      <button type="button" role="radio" aria-checked="false" data-l="2"><i style="--c:#e08a1c"></i><b>Dry Cedar</b><span>Wood, light tobacco</span></button>
+    </div>
+    <div class="doses"><div role="radiogroup" aria-label="Nicotine strength"><button type="button" role="radio" aria-checked="false">0</button><button type="button" role="radio" aria-checked="true">10</button><button type="button" role="radio" aria-checked="false">20</button><span>mg/ml</span></div><p><b>€12</b> for two pods</p></div>
+  </div></div>
+</section>
+
+<section class="s vote" id="reserve">
+  <h2 class="t0 vote__t">One will<br>be yours.</h2>
+  <div class="colle"><div class="cols" id="cols">
+    <button type="button" data-f="0"><b>Basalt</b><span>€49</span></button><button type="button" data-f="1"><b>Bloom</b><span>€49</span></button><button type="button" data-f="2" class="noir"><b>Moss</b><span>€49</span></button></div>
+    <button class="btn vote__b" type="button" data-reserver>Reserve Bloom, €49</button></div>
+</section>
+
+<section class="faq" id="questions">
+  <h2 class="t2 rv"><span class="l"><span>Straight</span></span><span class="l"><span>answers.</span></span></h2>
+  <div class="faq__l">
+    <details name="q"><summary>Who is it for?</summary><p>Adults who already smoke or vape and want one object they can keep. If you don’t use nicotine, don’t start.</p></details>
+    <details name="q"><summary>Is it safe?</summary><p>No nicotine product is harmless. The chip limits heat and stops dry hits, but nicotine is addictive.</p></details>
+    <details name="q"><summary>How long does a charge last?</summary><p>About a day and a half of normal use, then 35 minutes on a USB-C cable.</p></details>
+    <details name="q"><summary>Can I refill the pod?</summary><p>Yes. Lift the pod out, open the side plug and fill it to the line. A coil lasts around two weeks.</p></details>
+    <details name="q"><summary>Can I change the battery myself?</summary><p>Yes. Unclip the base, slide the frame out and swap the cell. It takes two minutes and no tools.</p></details>
+    <details name="q"><summary>What do I do with it at the end?</summary><p>Split it into its nine parts. Steel and aluminium go to metal recycling, the cell and board to an electronics point.</p></details>
+  </div>
+</section>
+
+<section class="s fin" id="end">
+  <div class="fin__h"><h2 class="t2 rv"><span class="l"><span>Two stones. One breath.</span></span></h2><button class="btn" type="button" data-reserver>Reserve yours</button></div>
+  <footer><p>Concept project. BRUMA is a fictional brand and nothing is for sale. 18+, nicotine is addictive.</p><p><a href="../index.html">Back to the portfolio</a></p></footer>
+</section>
+</main>
+<p class="toast" id="toast" role="status"></p>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

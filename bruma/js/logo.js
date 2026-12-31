@@ -1,0 +1,11 @@
+/* Le logo BRUMA, dessiné à la main : chaque lettre fait 100 de haut.
+   Partagé entre la page, la gravure de la coque et la puce. */
+export const LETTRES = [
+  { l: 'B', x: 0, w: 95, d: 'M0 4Q0 0 4 0H60C80 0 88 12 88 25C88 36 82 42 70 44C45 48 25 52 0 54ZM0 62C28 59 50 54 78 50C90 55 95 64 95 74C95 90 84 100 64 100H4Q0 100 0 96Z' },
+  { l: 'R', x: 103, w: 95, d: 'M4 0H56C80 0 91 13 91 32C91 46 84 56 72 61L95 100H56L40 68V100H0V4Q0 0 4 0ZM36 27V39H51Q57 39 57 33Q57 27 51 27Z' },
+  { l: 'U', x: 206, w: 90, d: 'M0 0H36V56Q36 66 45 66Q54 66 54 56V0H90V58C90 86 74 101 45 101C16 101 0 86 0 58Z' },
+  { l: 'M', x: 304, w: 114, d: 'M0 100V0H38L57 44L76 0H114V100H80V50L64 88H50L34 50V100Z' },
+  { l: 'A', x: 426, w: 106, d: 'M34 0H70L88.7 52C66 54 40 60 12.9 62ZM9.9 71C40 68 66 62 91.6 60L106 100H70L65 84H40L35 100H0Z' },
+];
+export const LOGO_W = 532;
+export const LOGO_H = 101;
