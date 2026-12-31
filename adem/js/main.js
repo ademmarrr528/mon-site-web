@@ -23,7 +23,7 @@ history.scrollRestoration = 'manual';
 /* ---------- 1. Contenus tirés de js/projets.js ----------
    P : tous les projets, les couvertures en hauteur d'abord   V : les vedettes, présentées une par une sur la carte, en trois vues chacune */
 const deux = (n) => String(n).padStart(2, '0'), sur = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const P = [...window.PROJETS].sort((a, b) => !!b.haut - !!a.haut), V = P.filter((p) => p.vedette?.length), NV = V.length, NQ = NV * 3, DEB = .35, PAS = .68;
+const P = [...window.PROJETS].sort((a, b) => !!b.haut - !!a.haut), V = P.filter((p) => p.vedette?.length), NV = V.length, NQ = NV * 3, DEB = .35, PAS = .58;
 const vuesDe = (p, liste, zoom) => [0, 1, 2].map((k) => { const [i, l, x, y] = liste[k % liste.length]; return { url: chemin(i === 'image' ? p.image : p.galerie[i].image), l, x, y, zoom, c: p.couleur }; });
 const VUES_PC = V.flatMap((p) => vuesDe(p, p.vedette, p.zoom || 1)), VUES_TEL = V.flatMap((p) => vuesDe(p, p.tel || [['image', p.titre], ...p.vedette], 1)); let VUES = VUES_PC;
 const lum = (h) => { const c = new T.Color(h); return .2126 * c.r + .7152 * c.g + .0722 * c.b; }, contraste = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
@@ -89,7 +89,8 @@ const M_PLUS = NV + 2, M_FIN = NV + 3; MONDES.forEach((m) => { m.cont = new T.Co
    ry,rx : rotations   sui : part du regard suivie   lx,ly : regard imposé   sr : sourire   sc : sourcils
    mo : monde   so : assombrir   la,ec : lettres   ro,av,vo : rochers, premier plan, brume   fl : flou
    ca : la nuée de projets (0 rangée, 1 en orbite)   pa,vu : carte (0 cachée, 1 en place) et vue affichée   oe : 1 = la pupille est calée en x,y (pour plonger dedans) */
-const PUPILLE = .061; let pistes = {}, haut = {}; const SECTIONS = ['top', 'bonjour', 'parcours', 'projets', 'plus', 'galerie', 'contact'];
+/* rythme : longueur de défilement de ces sections (plus petit = plus rapide). Les hauteurs vont avec dans style.css (.hero, .bonj, .parc) */
+const RYTHME = { top: .6, bonjour: .55, parcours: .5 }, PUPILLE = .061; let pistes = {}, haut = {}; const SECTIONS = ['top', 'bonjour', 'parcours', 'projets', 'plus', 'galerie', 'contact'];
 function parcours() {
   const m = mob(), d = (a, b) => (m ? b : a), c = (n) => (PATCH ? PATCH[n].c : [0, -2.6, .7]), ph = $('.phrase').getBoundingClientRect().top + scrollY;
   const patch = (n, h, x, y, ry) => { const p = c(n); return { fx: p[0], fy: p[1], fz: p[2], h, x, y, ry, rx: .02 }; }, tete = { fx: 0, fy: -.15, fz: 0 };
@@ -106,7 +107,7 @@ function parcours() {
     ['parcours', 2.55, { ...patch('paris', d(.80, .50), d(.36, 0), d(.0, .38), -.55) }], ['parcours', 3.15, { ry: -.30, h: d(.86, .54) }],
     ['parcours', 3.70, { fx: 0, fy: -2.85, fz: .7, h: d(.36, .27), x: d(.44, 0), y: d(-.10, .30), ry: .30, fl: .5, vo: d(.7, 1) }], ['parcours', 4.30, { ry: -.22 }],
     ['parcours', 4.80, { ...tete, x: d(.42, 0), y: d(.12, .42), h: d(.30, .20), ry: -.10, rx: 0, sr: 1, sc: 1, sui: .8, ly: 0, fl: 0, vo: .5 }], ['parcours', 5.4, { ry: .05 }],
-    ['phrase', -.1, { x: d(.54, 0), y: d(-.44, -.62), h: d(.27, .17), sr: .7, sc: 0, so: .25, ro: .8, vo: d(.8, .3) }], ['phrase', .6, { y: d(-.22, -.46), ry: -.25, sui: 1 }],
+    ['phrase', -.1, { x: d(.54, 0), y: d(-.44, -.76), h: d(.27, .165), sr: .7, sc: 0, so: .25, ro: .8, vo: d(.8, .3) }], ['phrase', .6, { y: d(-.22, -.60), ry: -.25, sui: 1 }],
     ['projets', -.25, { mo: 1, pa: 0 }], ['projets', .2, { mo: 2, ...tete, x: d(.70, .60), y: d(-.72, -.67), h: d(.098, .082), ry: d(-.18, -.12), rx: 0, pa: 1, so: .36, ro: .5, vo: d(.22, .35), sui: .5, lx: -.1, ly: 0, sr: .8, sc: 0 }],
     ['projets', DEB, { vu: 0 }], ['projets', DEB + (NQ - 1) * PAS, { vu: NQ - 1, mo: NV + 1 }], ['plus', -.80, { mo: NV + 1, pa: 1 }],
     ['plus', -.1, { pa: 0, mo: M_PLUS, oe: 1, ...oeil, h: d(.30, .17), x: d(.44, 0) + ox(d(.30, .17)), y: d(.02, -.40), ry: d(-.12, 0), so: 0, ro: 1, vo: .6, sui: .55, lx: 0, sr: .9, sc: .3 }],
@@ -116,7 +117,7 @@ function parcours() {
     ['contact', .4, { oe: 0, ...tete, x: 0, y: d(-.02, -.02), h: d(.19, .125), la: 1, ec: .5, av: 1, vo: d(.7, 1), sr: .8, sui: 1 }], ['contact', 1.3, { y: d(.08, .06), ec: 0, h: d(.205, .135), sr: 1, sc: .5 }],
   ];
   haut = { phrase: ph }; for (const id of SECTIONS) haut[id] = document.getElementById(id).getBoundingClientRect().top + scrollY;
-  pistes = {}; const v0 = {}; for (const [id, f, v] of E) { Object.assign(v0, v); const y = haut[id] + f * H; for (const k in v0) (pistes[k] ||= []).push([y, v0[k]]); }
+  pistes = {}; const v0 = {}; for (const [id, f, v] of E) { Object.assign(v0, v); const y = haut[id] + f * (RYTHME[id] ?? 1) * H; for (const k in v0) (pistes[k] ||= []).push([y, v0[k]]); }
   for (const k in pistes) for (let i = 1; i < pistes[k].length; i++) if (pistes[k][i][0] < pistes[k][i - 1][0]) pistes[k][i][0] = pistes[k][i - 1][0] + .01;
 }
 const LIN = { vu: 1 }; let y = 0, vy = 0, der = 0;
@@ -162,10 +163,10 @@ function image(t, dt) {
   if (oe > .001) { etui.updateMatrixWorld(true); A.yeux[0].localToWorld(v3.set(0, 0, A.man.ro)); etui.position.x += (x * VH / 2 * AS - v3.x) * oe; etui.position.y += (yy * VH / 2 - v3.y) * oe; etui.position.z -= v3.z * oe; }
   const diag = Math.hypot(W, H) / 2; rayonP = oe > .5 ? PUPILLE * hh0 * H : 0; plein = rayonP > diag * 1.03 && Math.abs(x) < .01; A.lumieres.cle.shadow.autoUpdate = hh0 < 1.2;
   // les patchs se collent un à un le long du parcours
-  const rp = (y - haut.parcours) / H, n = Math.floor((rp + .45) / 1.15); for (const nom in PATCH) { const p = PATCH[nom], but = n >= ORDRE[nom] && rp > ORDRE[nom] * 1.15 + (DELAI[nom] || 0) ? 1 : 0; const h = Math.min(dt, .04); p.v += ((but - p.k) * 90 - p.v * (but ? 9 : 16)) * h; p.k = Math.max(0, p.k + p.v * h); A.colle[p.i] = p.k < .01 ? 0 : p.k; }
+  const rp = (y - haut.parcours) / H / RYTHME.parcours, n = Math.floor((rp + .45) / 1.15); for (const nom in PATCH) { const p = PATCH[nom], but = n >= ORDRE[nom] && rp > ORDRE[nom] * 1.15 + (DELAI[nom] || 0) ? 1 : 0; const h = Math.min(dt, .04); p.v += ((but - p.k) * 90 - p.v * (but ? 9 : 16)) * h; p.k = Math.max(0, p.k + p.v * h); A.colle[p.i] = p.k < .01 ? 0 : p.k; }
 
   // la nuée : elle sort du hoodie, tourne autour de la tête, puis y retourne
-  const ca = L('ca'), rb = (y - haut.bonjour) / H; if (entree > .9) nuee.charger(); nuee.maj(t, dt, ca, v3.set(x * VH / 2 * AS, yy * VH / 2 + hh0 * VH * (m ? .1 : .25), 0), m ? AS * 5 * .80 : Math.min(AS * 5 * .72, 6.9), 2.6, m ? 2.1 : 1.35, m ? 1.75 : 2.75, rb * .9);
+  const ca = L('ca'), rb = (y - haut.bonjour) / H / RYTHME.bonjour; if (entree > .9) nuee.charger(); nuee.maj(t, dt, ca, v3.set(x * VH / 2 * AS, yy * VH / 2 + hh0 * VH * (m ? .1 : .25), 0), m ? AS * 5 * .80 : Math.min(AS * 5 * .72, 6.9), 2.6, m ? 2.1 : 1.35, m ? 1.75 : 2.75, rb * .9);
 
   // carte : elle arrive d'en bas, suit un peu la souris, et repart vers le haut
   pan.g.visible = pa > .002; if (y > haut.phrase - H && pan.vues !== VUES) { pan.vues = VUES; (async () => { for (const vue of VUES) await pan.prendre(vue).fini; })(); }
@@ -198,9 +199,9 @@ function interfaceDom(t, dt, q, pa, mo) {
   const max = document.documentElement.scrollHeight - innerHeight; jauge.style.transform = `translateY(${borne(y / max) * 63}px)`; const clair = !!MONDES[Math.round(mo)]?.jour && rayonP < H * .3 && entree > .35; if (clair !== nav.clair) { nav.clair = clair; couleurBarre.content = clair ? '#dfe6e5' : '#000000'; document.body.classList.toggle('jour', clair); }
   // le texte d'accueil s'efface dès qu'on défile ; présentation : deux temps
   heroBas.style.opacity = 1 - pas(.06, .34, y / H);
-  const rb = (y - haut.bonjour) / H, nb = rb < -.45 || rb > 3.1 ? -1 : rb < 1.18 ? 0 : rb > 1.42 ? 1 : 2; if (nb !== temps.n) { temps.n = nb; temps.forEach((e, i) => e.classList.toggle('vu', i === nb)); }
+  const rb = (y - haut.bonjour) / H / RYTHME.bonjour, nb = rb < -.45 || rb > 3.1 ? -1 : rb < 1.18 ? 0 : rb > 1.42 ? 1 : 2; if (nb !== temps.n) { temps.n = nb; temps.forEach((e, i) => e.classList.toggle('vu', i === nb)); }
   // parcours
-  const rp = (y - haut.parcours) / H; if (rp > -1.2 && rp < 6.6) { const n = rp > -.1 && rp < 5.75 ? Math.min(4, Math.floor((rp + .25) / 1.15)) : -1; if (n !== etapes.n) { classe(etapes, n); etapes.n = n; } crans.forEach((c, i) => c.style.setProperty('--k', borne((rp + .25 - i * 1.15) / 1.15))); }
+  const rp = (y - haut.parcours) / H / RYTHME.parcours; if (rp > -1.2 && rp < 6.6) { const n = rp > -.1 && rp < 5.75 ? Math.min(4, Math.floor((rp + .25) / 1.15)) : -1; if (n !== etapes.n) { classe(etapes, n); etapes.n = n; } crans.forEach((c, i) => c.style.setProperty('--k', borne((rp + .25 - i * 1.15) / 1.15))); }
   // bandes
   const bh = (y - haut.phrase) / H; if (bh > -1.2 && bh < 1.8) { const w = b1.scrollWidth / 4; b1.style.transform = `translateX(${-((t * 60 + y * .5) % w)}px)`; b2.style.transform = `translateX(${((t * 60 + y * .5) % (b2.scrollWidth / 4)) - b2.scrollWidth / 4}px)`; }
   // vedettes : le texte, la légende de la vue et la progression

@@ -133,6 +133,7 @@ Une deuxième version du portfolio, entièrement en 3D. Un personnage de dessin 
 
 - **Tes projets** sont dans `adem/js/projets.js` (l'autre site garde sa propre liste, `js/projets.js`). `haut: true` = la couverture est en hauteur (800 × 1200 px), sinon en largeur (1200 × 800 px). Le mode d'emploi est en haut du fichier.
 - **Choisir les projets mis en avant** : ceux qui ont une ligne `vedette` passent sur la grande carte, dans l'ordre du fichier (4 ou 5, c'est l'idéal). Elle liste 3 images de la galerie du projet, avec une petite légende : `vedette: [[0, 'La couverture'], [2, 'Les pages'], [1, 'Le dos']]`. La ligne `tel` choisit les 3 images montrées sur téléphone, où la carte est en hauteur. Pour en retirer un, supprime ses lignes `vedette` et `tel` : il reste dans la galerie.
+- **Le rythme du défilement** : la ligne `RYTHME` dans `adem/js/main.js` (accueil, présentation, parcours), avec les hauteurs `.hero`, `.bonj` et `.parc` dans `adem/style.css`.
 - **Le teint du personnage** : la ligne `TEINT` dans `adem/js/avatar.js` (plus bas = plus bronzé).
 - **Remplacer un projet** : supprime son bloc et mets le nouveau à sa place. Les compteurs et la galerie se recalculent tout seuls.
 - **Ton e-mail et tes réseaux** se remplissent dans `adem/js/reglages.js`. Tant qu'une ligne est vide, le lien reste caché.
