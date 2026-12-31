@@ -19,6 +19,9 @@ vec3 mimique(vec3 p){float x2=min(p.x*p.x,.16),yh=-.560+.50*x2,yb=-.700+1.85*x2,
  p.y-=sign(v)*f*.96*min(e,H)*exp(-pow(max(0.,e-H)/.13,2.))*av;p.y-=f*w*.62*x2;p.x*=1.-f*w*.16;
  vec2 j=vec2(abs(p.x)-.42,p.y+.30);p+=(uSourire-.8)*exp(-dot(j,j)/.040)*av*vec3(sign(p.x)*.02,.05,.03);return uClin.x+uClin.y>.001?cligne(p):p;}
 float poidsTete(float y){return smoothstep(-1.75,-.90,y);}`;
+/* teint : multiplie la couleur de la peau (rouge, vert, bleu). Plus bas = plus bronzé ; 1, 1, 1 = peau claire */
+const TEINT = [.68, .64, .54];
+
 /* contours nets peints sur la peau : mêmes formules que dans outils/sculpter.mjs */
 const TRAITS = /* glsl */`
 float arc_(vec2 p,float w,float h){float r=(w*w+h*h)/(2.*h);return length(vec2(p.x,p.y-(h-r)))-r;}
@@ -68,9 +71,9 @@ export async function creerAvatar(rendu, base = '', leger = false) {
   const vPeau = (s, prof) => { s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${VISAGE}attribute vec4 aC;varying vec4 vC;varying vec3 vO;`)
     .replace('#include <beginnormal_vertex>', 'mat3 mT=tourne(uTete*poidsTete(position.y));vec3 objectNormal=mT*normalize(mix(normal,vec3((position.x-sign(position.x)*.318)*1.6,position.y*1.6+.12,.27)/.27,zoneClin(position)*.85));')
     .replace('#include <begin_vertex>', `vC=aC;vO=position;${prof === true ? 'mat3 mT=tourne(uTete*poidsTete(position.y));' : ''}vec3 transformed=mT*(mimique(position)-uPivot)+uPivot;`); };
-  const peau = ombre(new T.Mesh(lire(man, buf, 'peau'), ajoute(new T.MeshPhysicalMaterial({ roughness: .50, clearcoat: .12, clearcoatRoughness: .42, sheen: .45, sheenRoughness: .5, sheenColor: new T.Color('#ffb9a0') }), vPeau, (s) => {
+  const peau = ombre(new T.Mesh(lire(man, buf, 'peau'), ajoute(new T.MeshPhysicalMaterial({ roughness: .50, clearcoat: .12, clearcoatRoughness: .42, sheen: .45, sheenRoughness: .5, sheenColor: new T.Color('#e0a078') }), vPeau, (s) => {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vC;${TETE_FS}`)
-      .replace('#include <color_fragment>', `vec3 pe=vC.rgb*vC.rgb;pe*=.985+.03*n3(vO*5.);float av=smoothstep(.30,.50,vO.z);
+      .replace('#include <color_fragment>', `vec3 pe=vC.rgb*vC.rgb;pe*=.985+.03*n3(vO*5.);pe*=vec3(${TEINT.map((v) => v.toFixed(3))});float av=smoothstep(.30,.50,vO.z);
  float bo=vO.y>-1.&&vO.y<-.2?bouche(vO.xy):1.,le=exp(-pow((bo-.022)/.026,2.))*av*(vO.y<-.635+1.1*vO.x*vO.x?1.:.55)*smoothstep(.36,.24,abs(vO.x));pe=mix(pe,vec3(.64,.165,.125),le*.62);
  float cav=smoothstep(.002,-.008,bo)*av;pe=mix(pe,mix(vec3(.060,.007,.007),vec3(.40,.060,.050),smoothstep(.055,.0,vO.y-(-.700+1.85*vO.x*vO.x))),cav);
  vec2 am=amande(vO);float hz=step(.3,vO.z)*step(abs(vO.y),.3);float ci=smoothstep(.026,.014,am.x)*smoothstep(-.016,-.004,am.x)*smoothstep(.012,-.02,am.y)*hz;pe=mix(pe,vec3(.030,.014,.011),ci*.92);
@@ -106,7 +109,7 @@ export async function creerAvatar(rendu, base = '', leger = false) {
  vec3 oc=mix(ir,bl,smoothstep(.492,.520,a));oc=mix(vec3(.004,.003,.003),oc,smoothstep(.235,.262,a));diffuseColor.rgb=oc;`)
       .replace('#include <aomap_fragment>', `float omb=mix(1.12,.50,smoothstep(.22,.58,vP.y))*mix(1.,.72,smoothstep(.45,.9,abs(vP.x)));reflectedLight.indirectDiffuse*=omb;reflectedLight.directDiffuse*=omb;reflectedLight.indirectSpecular*=omb*omb;
  float e1=smoothstep(.125,.095,length(vP.xy-vec2(.17,.21))),e2=smoothstep(.070,.040,length(vP.xy-vec2(-.17,-.19)));reflectedLight.directSpecular+=vec3(2.2)*e1*step(0.,vP.z)+vec3(.45)*e2*step(0.,vP.z);`); });
-  const gOeil = new T.SphereGeometry(ro, 48, 32).rotateX(Math.PI / 2), mPaup = new T.MeshPhysicalMaterial({ color: new T.Color(.62, .30, .19), roughness: .52, side: 2 }), gP = new T.SphereGeometry(ro + .010, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2), mCil = new T.MeshStandardMaterial({ color: '#0b0706', roughness: .8 });
+  const gOeil = new T.SphereGeometry(ro, 48, 32).rotateX(Math.PI / 2), mPaup = new T.MeshPhysicalMaterial({ color: new T.Color(.62 * TEINT[0], .30 * TEINT[1], .19 * TEINT[2]), roughness: .52, side: 2 }), gP = new T.SphereGeometry(ro + .010, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2), mCil = new T.MeshStandardMaterial({ color: '#0b0706', roughness: .8 });
   /* cils : une virgule sombre qui suit la paupière du haut et s'étire vers l'extérieur */
   const cil = (s) => { const P = [], I = [], n = 34, w = .198, h = .132, r = (w * w + h * h) / (2 * h), R2 = ro + .036; for (let i = 0; i <= n; i++) { const t = i / n, X = mix(-.188, .203, t), Y = h - r + Math.sqrt(r * r - Math.min(X * X, r * r)), k = Math.sin(Math.PI * Math.min(1, .12 + t * .80)) ** .7 * (.6 + .7 * t), ex = .998 * X - .06 * Y, ey = .06 * X + .998 * Y, z = Math.sqrt(Math.max(.002, R2 * R2 - ex * ex - ey * ey)); const m = [s * ex, ey, z], q = .013 * k; P.push(m[0], m[1] - q * .55, m[2] + .004, m[0] + s * .006 * t, m[1] + q * .55, m[2] + .006, m[0] + s * (.002 + .006 * t * t), m[1] + q * .7 + .003 * t * t, m[2] + .020 * k); if (i) { const b = i * 3, a = b - 3; for (const [u, v] of [[0, 2], [2, 1], [1, 0]]) I.push(a + u, a + v, b + u, a + v, b + v, b + u); } } const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setIndex(I); G.computeVertexNormals(); return new T.Mesh(G, mCil); };
   mCil.side = 2; const cils = [];
