@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adem Marine · Graphiste & direction artistique</title>
+<meta name="description" content="Portfolio 3D d'Adem Marine, graphiste en BUT MMI : affiches, bannières web, édition et identité visuelle.">
+<meta name="theme-color" content="#000000">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preload" href="fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="modele/adem.bin" as="fetch" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<a class="skip" href="#projets">Aller aux projets</a>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="intro" id="intro">
+  <svg id="dalle" viewBox="-20 -20 572 141" aria-hidden="true"></svg>
+  <canvas id="etincelles"></canvas>
+  <p class="intro__num" aria-hidden="true">0</p>
+  <button class="intro__skip" type="button">Passer</button>
+</div>
+
+<header class="nav">
+  <a class="nav__logo" href="#top" aria-label="Adem Marine, retour en haut"><svg viewBox="-54 -54 108 108" aria-hidden="true"><path id="macaron" fill="currentColor"/><text x="0" y="13" text-anchor="middle">AM</text></svg></a>
+  <nav aria-label="Navigation principale"><a href="#parcours">Parcours</a><a href="#projets">Projets</a><a href="#terrains">Terrains</a><a href="#contact">Contact</a></nav>
+  <div class="nav__fin"><button class="son" type="button" aria-pressed="false" aria-label="Son d'ambiance"><i></i><i></i><i></i><i></i></button><a class="btn btn--s" href="#contact">Me contacter</a></div>
+</header>
+<div class="jauge" aria-hidden="true"><i></i></div>
+
+<main>
+  <section class="s hero" id="top" aria-label="Accueil">
+    <h1 class="sr">Adem Marine, graphiste et direction artistique</h1>
+    <div class="hero__bas">
+      <p class="hero__txt fd">Graphiste &amp; direction artistique.<br>Étudiant en BUT MMI, en quête de stage.</p>
+      <p class="hero__sc fd" aria-hidden="true">Scrolle<i></i></p>
+    </div>
+  </section>
+
+  <section class="s def" id="definition" aria-label="Définition">
+    <div class="colle milieu">
+      <div class="def__in">
+        <p class="kick rv"><span class="l"><span>( Définition )</span></span></p>
+        <h2 class="t0 rv"><span class="l"><span>Adem</span></span></h2>
+        <p class="def__pron fd">\ a·dɛm \ <span>nom propre</span></p>
+        <p class="def__txt" id="mots">L'art de transformer une idée en image qui arrête le regard et qui reste en tête.</p>
+        <p class="def__syn fd"><b>syn.</b> idée · impact · affiche</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="s parc" id="parcours" aria-label="Parcours">
+    <div class="colle">
+      <p class="kick parc__k">( Parcours ) <span>Chaque étape, un patch de plus</span></p>
+      <ol class="pas" id="pas">
+        <li><span class="pas__a">2024</span><h2 class="t2">Bac en poche</h2><p>La fin du lycée et le début de l'aventure : direction les métiers de l'image.</p></li>
+        <li><span class="pas__a">2024</span><h2 class="t2">Entrée en BUT MMI</h2><p>Graphisme, web, vidéo, communication : je touche à tout et je trouve ma voie, le graphisme.</p></li>
+        <li><span class="pas__a">2025</span><h2 class="t2">Premier stage en agence de com</h2><p>À Paris, assistant DA : print, bannières web et déclinaisons pour de vrais clients.</p></li>
+        <li><span class="pas__a">2026</span><h2 class="t2">Mes projets perso</h2><p>Affiches de sport, de musique et de jeux vidéo, concepts de sites : je construis mon univers.</p></li>
+        <li><span class="pas__a">2027</span><h2 class="t2">Votre agence&nbsp;?</h2><p>Je cherche un stage en agence de communication créative. On en parle&nbsp;?</p><a class="btn" href="#contact">Me contacter</a></li>
+      </ol>
+      <ol class="crans" id="crans" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
+    </div>
+  </section>
+
+  <section class="s phrase" aria-label="Promesse">
+    <div class="bande" aria-hidden="true"><p id="b1"></p><p id="b2"></p></div>
+    <h2 class="t1 rv"><span class="l"><span>Des images qui marquent,</span></span><span class="l"><span>pas qui décorent.</span></span></h2>
+  </section>
+
+  <section class="s proj" id="projets" aria-label="Projets">
+    <div class="colle">
+      <div class="proj__in" id="fiches"></div>
+      <p class="proj__n" aria-hidden="true"><b id="num">01</b><i></i><span id="tot">11</span></p>
+      <p class="proj__aide" aria-hidden="true">Clique sur une image pour l'ouvrir</p>
+    </div>
+  </section>
+
+  <section class="liste" id="liste" aria-label="Tous les projets">
+    <div class="liste__t"><p class="kick">( Index )</p><h2 class="t1 rv"><span class="l"><span>Tous les projets</span></span></h2></div>
+    <ul id="lignes"></ul>
+  </section>
+  <div class="apercu" id="apercu" aria-hidden="true"></div>
+
+  <section class="s terr" id="terrains" aria-label="Terrains de jeu">
+    <div class="colle">
+      <h2 class="t1 rv terr__t"><span class="l"><span>Je travaille sur</span></span><span class="l"><span>cinq terrains.</span></span></h2>
+      <ol id="pieces">
+        <li data-p="cheveux"><span>01</span><h3>Direction artistique</h3><p>Concept · Moodboard · Mise en scène</p></li>
+        <li data-p="yeux"><span>02</span><h3>Identité visuelle</h3><p>Logo · Typographie · Couleurs</p></li>
+        <li data-p="sourire"><span>03</span><h3>Motion &amp; réseaux</h3><p>Motion design · Posts · Stories</p></li>
+        <li data-p="patchs"><span>04</span><h3>Affiche &amp; print</h3><p>Affiches · Flyers · Édition</p></li>
+        <li data-p="hoodie"><span>05</span><h3>Bannières &amp; web</h3><p>Bannières · Déclinaisons · Maquettes</p></li>
+      </ol>
+      <svg id="traits" aria-hidden="true"></svg>
+    </div>
+  </section>
+
+  <section class="s fin" id="contact" aria-label="Contact">
+    <div class="colle">
+      <div class="fin__h"><h2 class="t2 rv"><span class="l"><span>Toujours dans le jeu.</span></span></h2></div>
+      <div class="fin__b">
+        <p class="note fd">Une place de stage en agence, une affiche à faire, un projet à lancer&nbsp;? Écrivez-moi.</p>
+        <button class="btn btn--g fd" type="button" id="ecrire">Proposer un stage</button>
+        <p class="fin__r fd" id="reseaux"></p>
+      </div>
+      <p class="fin__c"><span>© 2026 Adem Marine</span><a href="../">Voir l'autre portfolio</a></p>
+    </div>
+  </section>
+</main>
+
+<dialog id="fiche" aria-labelledby="fiche-t"><div class="fiche__in"></div></dialog>
+<p id="toast" role="status"></p>
+<noscript><style>.intro{display:none}</style></noscript>
+<script src="../js/projets.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

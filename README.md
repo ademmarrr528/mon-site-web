@@ -33,6 +33,7 @@ assets/projets/     → les visuels des projets (affiches provisoires)
 assets/img/         → les photos d'ambiance (provisoires)
 archives/           → mon premier exercice de grille CSS
 bruma/              → site concept en 3D, à part du portfolio (voir plus bas)
+adem/               → mon nouveau portfolio en 3D, avec mon personnage (voir plus bas)
 ```
 
 ## Les sections de la page (dans l'ordre)
@@ -112,3 +113,26 @@ Une page produit en 3D pour une marque fictive, accessible à l'adresse `/bruma/
 | `vendor/` | Three.js, GSAP et Lenis, copiés sur place |
 
 Ajouter `?direct` à l'adresse saute l'intro.
+
+## Le portfolio 3D : `adem/`
+
+Une deuxième version du portfolio, entièrement en 3D. Un personnage de dessin animé (boucles brunes, hoodie noir) guide la visite : il suit la souris du regard, cligne des yeux, sourit et tourne autour des projets.
+
+**À voir avec Live Server** : ouvre `adem/index.html`, puis *Open with Live Server*. Ajoute `?direct` à l'adresse pour passer l'intro.
+
+| Étape | Ce qui se passe |
+|---|---|
+| Intro | un laser grave « ADEM » dans la pierre, la dalle éclate |
+| Accueil | les lettres de pierre s'écartent autour du personnage |
+| Définition | les mots s'allument un par un au scroll |
+| Parcours | gros plans sur le hoodie : un patch se colle à chaque étape |
+| Projets | les affiches tournent autour de lui et le décor prend la couleur du projet |
+| Index | la liste de tous les projets, avec aperçu au survol |
+| Terrains | le personnage se démonte pour présenter les cinq savoir-faire |
+| Contact | retour à l'accueil, grand sourire |
+
+- **Tes projets** viennent du même fichier que l'autre site : `js/projets.js`. Tu modifies une seule fois, les deux sites changent.
+- **Ton e-mail et tes réseaux** se remplissent dans `adem/js/reglages.js`. Tant qu'une ligne est vide, le lien reste caché.
+- **Le personnage** est sculpté en code dans `adem/outils/sculpter.mjs` (`node adem/outils/sculpter.mjs` pour le recalculer), puis habillé et animé dans `adem/js/avatar.js`. Aucun modèle 3D ni photo importés.
+
+**Inspirations :** l'ambiance du concept BRUMA de @webloved et le personnage 3D qui raconte un parcours, comme sur [about.senbuzy.com](https://about.senbuzy.com/).
