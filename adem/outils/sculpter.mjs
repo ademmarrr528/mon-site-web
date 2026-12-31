@@ -12,61 +12,59 @@ const hash = (x, y, z) => { const n = sin(x * 127.1 + y * 311.7 + z * 74.7) * 43
 const noise = (x, y, z) => { const i = floor(x), j = floor(y), k = floor(z), f = ss(0, 1, x - i), g = ss(0, 1, y - j), h = ss(0, 1, z - k), L = (a, b) => mix(hash(i, j + a, k + b), hash(i + 1, j + a, k + b), f); return mix(mix(L(0, 0), L(1, 0), g), mix(L(0, 1), L(1, 1), g), h); };
 
 /* ---------- Tête ---------- */
-const OEIL = [.335, 0, .665], RO = .198;
+const OEIL = [.325, 0, .560], RO = .232;
+/* ouverture de l'œil en amande, coin extérieur un peu plus haut (mêmes formules dans js/avatar.js) */
+const arc = (X, Y, w, h) => { const r = (w * w + h * h) / (2 * h); return hypot(X, Y - (h - r)) - r; };
+const amande = (ex, ey) => { const X = .9957 * ex + .0932 * ey, Y = -.0932 * ex + .9957 * ey; return [arc(X, Y, .190, .092), arc(X, -Y, .190, .070), X, Y]; };
 function crane(x, y, z) {
   const ax = abs(x);
-  let d = ell(x, y - .40, z + .14, .80, .90, .95);
-  d = smin(d, ell(x, y + .28, z - .04, .725, 1.0, .80), .25);
-  d = smin(d, sph(ax - .33, y + .84, z - .16, .325), .30);                    // mâchoire
-  d = smin(d, ell(x, y + 1.17, z - .42, .36, .27, .36), .26);                 // menton
-  d = smin(d, sph(ax - .40, y + .36, z - .56, .235), .28);                    // pommettes
-  d = smin(d, cap(ax, y, z, [.12, .30, .77], [.50, .27, .58], .10), .20);     // arcades
+  let d = ell(x, y - .40, z + .15, .775, .87, .93);
+  d = smin(d, ell(x, y + .14, z - .03, .665, .84, .775), .25);
+  d = smin(d, sph(ax - .350, y + .54, z - .02, .195), .32); d = smin(d, sph(ax - .235, y + .56, z - .33, .275), .28);                   // angle de la mâchoire
+  d = smin(d, cap(ax, y, z, [.35, -.66, .12], [.09, -.94, .49], .185, .15), .24);
+  d = smin(d, ell(x, y + .945, z - .525, .20, .135, .165), .20);              // menton
+  d = smin(d, sph(ax - .425, y + .17, z - .50, .20), .26);                    // pommettes
+  d = smin(d, cap(ax, y, z, [.10, .235, .735], [.50, .225, .53], .085), .16); // arcades
+  d = smin(d, ell(x, y + .60, z - .60, .27, .21, .20), .20);
   return d;
 }
-/* bouche : repère local penché (la grimace), courbé vers le bas aux coins */
-const TH = .15, CB = cos(TH), SB = sin(TH);
-const bouche = (x, y) => { const dx = x - .01, dy = y + .885, X = CB * dx + SB * dy, Y = -SB * dx + CB * dy; return [X, Y + .78 * X * X, (() => { const r = .085, hh = .096 + .055 * X, qx = abs(X) - (.355 - r), qy = abs(Y + .78 * X * X) - (hh - r); return (hypot(max(qx, 0), max(qy, 0)) + min(max(qx, qy), 0) - r) * .85; })()]; };
+/* lèvres fermées : deux bourrelets de part et d'autre de la ligne de la bouche, coin droit un peu relevé */
+const YL = (x) => -.628 + .42 * x * x + .045 * x - .010 * exp(-x * x / .0016) + .006 * exp(-((abs(x) - .06) ** 2) / .0014);
+const HU = (x) => .074 * max(0, 1 - (x / .245) ** 2) ** .75 * (1 - .20 * exp(-x * x / .0011)), HL = (x) => .098 * max(0, 1 - (x / .225) ** 2) ** .62;
+const levres = (x, y) => { const yl = YL(x), v = y - yl, bord = max(0, 1 - (x / .255) ** 2) ** .5; if (v >= 0) { const h = HU(x), u = v / (h + .016); return u < 1 ? .043 * bord * (u < .4 ? sin(u / .4 * PI / 2) ** .75 : (1 - ((u - .4) / .6) ** 2) ** 1.25) : 0; } const h = HL(x), u = -v / (h + .020); return u < 1 ? .060 * bord * (u < .4 ? sin(u / .4 * PI / 2) ** .75 : (1 - ((u - .4) / .6) ** 2) ** 1.25) : 0; };
 function peau(x, y, z) {
   const ax = abs(x); let d = crane(x, y, z);
-  // nez rond
-  let n = cap(x, y, z, [0, .04, .80], [0, -.40, 1.08], .062, .115); n = smin(n, ell(x, y + .445, z - 1.115, .160, .132, .140), .10); n = smin(n, ell(ax - .138, y + .475, z - 1.0, .082, .078, .105), .06);
-  d = smin(d, n, .11); d = smax(d, -ell(ax - .070, y + .565, z - 1.06, .044, .034, .058), .035);
-  // yeux ronds : la paupière est une coque autour du globe, percée d'une ouverture en amande
-  if (z > .2) { const ex = ax - OEIL[0], ey = y - OEIL[1], ez = z - OEIL[2]; d = smax(d, -ell(ex, ey - .02, ez - .30, .235, .20, .16), .14); d = smin(d, sph(ex, ey, ez, RO + .042), .075);
-    const oy = ey + .012 + .10 * ex, b = oy > 0 ? .150 : .118, k = hypot(ex / .186, oy / b), o2 = (k - 1) * min(.186, b); d = smax(d, -max(o2, -ez + .02), .036); }
-  // bouche ouverte, lèvres qui suivent le visage
-  if (z > .3 && y < -.45 && y > -1.4) { const d0 = d, [X, Y, s2] = bouche(x, y), coin = ss(.40, .22, abs(X)), r = (Y > 0 ? .036 + .010 * coin : .040 + .026 * coin); d = smin(d, hypot(s2 - .020, d0 - .004) - r, .05); d = smax(d, -max(s2 + .010, -(d0 + .30)), .030);
-    d = smax(d, -cap(ax, y, z, [.20, -.50, .98], [.50, -.80, .72], .022), .09);  // sillons du nez aux coins
-    d = smax(d, -ell(x, y + 1.10, z - .90, .20, .035, .08), .10); }
-  // grandes oreilles décollées
-  if (ax > .5 && abs(y + .30) < .6) { const px = ax - .80, pz = z + .03, c = .80, s = .60, ex = px * s - pz * c * -1 * 0 + 0, en = px * c * 0; const u = px * .72 - pz * .69, v = px * .69 + pz * .72, w = y + .32 - .10 * u; // u : du crâne vers le bord, v : épaisseur
-    const e2 = hypot((u - .10) / .205, w / (w > 0 ? .325 : .345)), f = (e2 - 1) * .20; let o = max(f, abs(v) - .035) - .012; o = smin(o, hypot(f + .014, v - .026) - .050, .03);
-    o = smax(o, -ell(u - .075, w + .01, v - .090, .125, .225, .108), .035); o = smin(o, hypot((hypot((u - .06) / .115, (w - .03) / .20) - 1) * .12, v - .012) - .020 - (u < .02 ? 9 : 0) * 0, .05); o = smin(o, sph(u + .045, w + .06, v - .055, .042), .05); o = smin(o, ell(u - .02, w + .31, v - .01, .085, .075, .045), .06);
-    d = smin(d, o, .06); }
-  // long cou
-  d = smin(d, cap(x, y, z, [0, -.95, -.14], [0, -2.7, -.26], .345, .40), .14); d = smin(d, cap(ax, y, z, [.36, -1.05, -.10], [.07, -2.12, .10], .05, .05), .10); d = smin(d, sph(x, y + 1.72, z - .13, .05), .14);
+  if (z > .15) { const ex = ax - OEIL[0], ey = y - OEIL[1], ez = z - OEIL[2]; d = smax(d, -ell(ex + .02, ey - .01, ez - .36, .24, .15, .17), .15); d = smin(d, sph(ex, ey, ez, RO + .026), .10);
+    const [u, l] = amande(ex, ey), o2 = max(u, l), d0 = d; if (ez > 0) { if (ey > -.02) d = smax(d, -(hypot((u - .044) * .8, d0) - .012 * ss(-.02, .05, ey)), .030); d = smax(d, -max(o2, -ez + .03), .018); } }
+  // nez droit et fin
+  let n = cap(x, y, z, [0, .12, .755], [0, -.27, .955], .042, .070); n = smin(n, ell(x, y + .315, z - .965, .088, .078, .088), .07); n = smin(n, ell(ax - .092, y + .335, z - .885, .060, .052, .076), .05);
+  d = smin(d, n, .085); d = smax(d, -ell(ax - .046, y + .392, z - .945, .028, .020, .042), .022);
+  if (z > .3 && y < -.42) { d = smax(d, -cap(x, y, z, [0, -.45, .935], [0, -.535, .915], .018), .035); d -= levres(x, y) * ss(.35, .6, z); d = smax(d, -ell(x, y + .795, z - .87, .12, .035, .06), .07); d = smax(d, -sph(ax - .262, y - YL(x < 0 ? -.262 : .262), z - .775, .020), .05); }
+  // oreilles discrètes, près de la tête
+  if (ax > .5 && abs(y + .12) < .5) { const px = ax - .735, pz = z + .05, u = px * .50 - pz * .866, v = px * .866 + pz * .50, w = y + .10 - .10 * u, e2 = hypot((u - .06) / .145, w / (w > 0 ? .235 : .25)), f = (e2 - 1) * .145;
+    let o = max(f, abs(v) - .026) - .010; o = smin(o, hypot(f + .010, v - .018) - .034, .025); o = smax(o, -ell(u - .045, w + .005, v - .066, .088, .160, .078), .028); o = smin(o, hypot((hypot((u - .035) / .080, (w - .02) / .145) - 1) * .085, v - .010) - .014, .035); o = smin(o, sph(u + .038, w + .045, v - .040, .032), .04); o = smin(o, ell(u - .005, w + .222, v - .006, .062, .055, .034), .05); d = smin(d, o, .05); }
+  d = smin(d, cap(x, y, z, [0, -.70, -.18], [0, -2.0, -.28], .405, .46), .13); d = smin(d, cap(ax, y, z, [.36, -.72, -.14], [.08, -1.72, .12], .05, .05), .10);
   return d;
 }
 const oeil = (x, y, z) => sph(abs(x) - OEIL[0], y - OEIL[1], z - OEIL[2], RO);
-/* dents serrées, moulées sur la courbe du visage */
-function dents(x, y, z) { const c = crane(x, y, z) + .105, [X, Y, s2] = bouche(x, y); let d = 9; for (const [y0, h, l, dec] of [[.062, .072, .098, 0], [-.076, .060, .082, .5]]) { const i = floor(X / l + dec), xc = X - (i + .5 - dec) * l, r = .017, q = [abs(xc) - l / 2 + .0015 + r, abs(Y - y0) - h + r, abs(c) - .05 + r]; d = min(d, hypot(max(q[0], 0), max(q[1], 0), max(q[2], 0)) + min(max(q[0], q[1], q[2]), 0) - r); } return max(d, s2 - .06) * .8; }
 
 /* ligne d'implantation, selon l'angle autour de la tête (0 = devant) */
-const LIGNE = [[0, .72], [.45, .70], [.80, .50], [1.02, .22], [1.20, -.12], [1.40, .02], [1.70, .10], [2.0, -.20], [2.35, -.46], [PI, -.60]];
-const ligne = (x, z) => { const a = atan2(abs(x), z + .05); for (let i = 1; i < LIGNE.length; i++) if (a <= LIGNE[i][0]) { const [a0, h0] = LIGNE[i - 1], [a1, h1] = LIGNE[i]; return mix(h0, h1, ss(0, 1, (a - a0) / (a1 - a0))); } return -.6; };
-const calotte = (x, y, z) => { const d = smin(ell(x, y - .43, z + .16, .885, .96, 1.03), crane(x, y, z) - .075, .1), t = ligne(x, z) + .03; return smax(d, (t - y) * .7, .12) + .05 * (noise(x * 5, y * 5, z * 5) - .5); };
+const LIGNE = [[0, .66], [.42, .65], [.74, .50], [.96, .26], [1.14, -.10], [1.30, -.16], [1.46, .06], [1.68, .20], [1.95, .06], [2.3, -.34], [PI, -.56]];
+const ligne = (x, z) => { const a = atan2(abs(x), z + .05); for (let i = 1; i < LIGNE.length; i++) if (a <= LIGNE[i][0]) { const [a0, h0] = LIGNE[i - 1], [a1, h1] = LIGNE[i]; return mix(h0, h1, ss(0, 1, (a - a0) / (a1 - a0))); } return -.56; };
+const calotte = (x, y, z) => { const h = ss(.1, .9, y), d = smin(ell(x, y - .42, z + .16, .80 + .05 * h, .93, .97), crane(x, y, z) - .035, .1), t = ligne(x, z) + .05; return smax(d, (t - y) * .7, .10) + .035 * (noise(x * 6, y * 6, z * 6) - .5); };
 
-/* ---------- T-shirt ---------- */
-function tee(x, y, z) {
-  const ax = abs(x); let t = ell(x, y + 3.95, z + .24, 1.36, 1.72, .86);
-  t = smin(t, cap(ax, y, z, [.30, -2.34, -.26], [1.36, -2.74, -.28], .30, .38), .30); t = smin(t, cap(x, y, z, [0, -2.24, -.20], [0, -2.75, -.24], .485, .66), .14); t = smin(t, cap(ax, y, z, [1.40, -2.86, -.26], [1.70, -4.6, -.14], .40, .42), .16);
-  // plis : ondulations obliques qui partent des épaules
-  const pl = sin((ax * 1.1 + y * 1.7 + .5 * noise(x * 1.7, y * 1.4, z * 1.7) * 3) * 5.2) * .5 + .5; t += .055 * pl * pl * ss(-2.5, -3.2, y) * (.3 + noise(x * 1.3 + 4, y * 1.1, 2)); t += .012 * (noise(x * 3, y * 3, z * 3) - .5);
-  t = smax(t, -cap(x, y, z, [0, -1.5, -.15], [0, -2.40, -.20], .43, .435), .05);
-  const yc = -2.10 - .17 * ss(-.7, .5, z) , R = hypot(x, (z + .20) * 1.02); t = smin(t, hypot((R - .468) * .9, (y - yc) * .60) - .044, .035);   // col côtelé
-  return smax(t, -4.5 - y, .03);
+/* ---------- Doudoune ---------- */
+function doudoune(x, y, z) {
+  const ax = abs(x); let t = ell(x, y + 3.30, z + .22, 1.46, 1.78, 1.0);
+  t = smin(t, cap(ax, y, z, [.45, -1.96, -.26], [1.50, -2.40, -.26], .42, .52), .30); t = smin(t, cap(ax, y, z, [1.54, -2.45, -.24], [1.86, -4.0, -.10], .49, .46), .12);
+  const qy = y * 1.95 + .11 * ax * ax + .12 * z + .15, f = qy - floor(qy), b = 1 - abs(2 * f - 1) ** 3;
+  t -= .125 * b - .03; t += .030 * (noise(x * 3.4, y * 6, z * 3.4) - .5) * (1.15 - b * .5); t += .014 * (noise(x * 8, y * 13, z * 8) - .5) * (1 - b);
+  t = smax(t, .030 - ax - (z < .3 ? 1 : 0), .05);
+  const cz = z + .20, a = atan2(ax, cz), h = (y + 1.62) / .46, ouv = ss(.70, .10, a), Rr = .70 + .13 * h + .12 * ouv, r = hypot(x * .96, cz * 1.02), haut = -1.02 - .46 * ss(.95, 0, a) + .05 * cos(a);
+  let c = abs(r - Rr) - .130 - .05 * (1 - abs((((y + 2.05) / .33) % 1 + 1) % 1 * 2 - 1) ** 3); c = smax(c, y - haut, .16); c = smax(c, -2.05 - y, .1); c = smax(c, (.12 + .20 * max(0, h + .4)) - ax - (cz < 0 ? 2 : 0), .10); c += .026 * (noise(x * 4 + 9, y * 5, z * 4) - .5);
+  t = smin(t, c * .85, .07); t = smax(t, -cap(x, y, z, [0, -1.0, -.18], [0, -2.0, -.24], .50, .52), .05); return smax(t, -4.05 - y, .04);
 }
-const tout = (x, y, z) => min(peau(x, y, z), calotte(x, y, z), tee(x, y, z), oeil(x, y, z));
+const tout = (x, y, z) => min(peau(x, y, z), calotte(x, y, z), doudoune(x, y, z), oeil(x, y, z));
 
 /* ---------- Champ → maillage (surface nets) ---------- */
 const grad = (f, x, y, z, e = .004) => { const a = f(x + e, y, z) - f(x - e, y, z), b = f(x, y + e, z) - f(x, y - e, z), c = f(x, y, z + e) - f(x, y, z - e), l = hypot(a, b, c) || 1; return [a / l, b / l, c / l, l / (2 * e)]; };
@@ -90,16 +88,14 @@ function mailler(f, lo, hi, h, en = .005) {
 }
 const ao = (x, y, z, n) => { let o = 0, w = 1; for (const s of [.03, .08, .16, .32, .55]) { o += max(0, s - tout(x + n[0] * s, y + n[1] * s, z + n[2] * s)) * w / s; w *= .74; } return cl(1 - o * .50); };
 
-/* ---------- Couleurs de la peau ---------- */
-const PEAU = [.560, .322, .212], ROUGE = [.60, .180, .125], LEVRE = [.50, .175, .135], POIL = [.030, .022, .020];
+/* ---------- Couleurs de la peau (les contours nets : lèvres, cils, sont peints dans le shader) ---------- */
+const PEAU = [.545, .315, .205], ROUGE = [.60, .235, .165], POIL = [.026, .018, .015];
 function couleur(x, y, z) {
   const ax = abs(x), c = [...PEAU], m = (k, t) => { for (let i = 0; i < 3; i++) c[i] = mix(c[i], k[i], cl(t)); };
-  m([.62, .385, .260], .6 * ss(.2, .7, y) * ss(.2, .7, z)); m([.57, .335, .215], .5 * ss(-1.0, -1.3, y) * ss(.2, .6, z));
-  m(ROUGE, .62 * exp(-((ax - .45) ** 2 / .040 + (y + .40) ** 2 / .032)) * ss(.2, .5, z)); m(ROUGE, .72 * exp(-(x * x + (y + .45) ** 2) / .030) * ss(.93, 1.10, z)); m(ROUGE, .62 * ss(.78, .98, ax) * ss(.15, -.05, y) * ss(-.8, -.6, y));
-  m([.40, .150, .105], .55 * exp(-((ax - OEIL[0]) ** 2 / .045 + (y + .01) ** 2 / .032)) * ss(.5, .7, z)); m(ROUGE, .18 * ss(-1.3, -2.1, y));
-  if (z > .4 && y < -.5 && y > -1.35) { const [, , s2] = bouche(x, y), d0 = crane(x, y, z); m(LEVRE, .92 * ss(.066, .040, s2)); m([.10, .018, .016], ss(-.035, -.095, d0) * ss(.012, -.01, s2)); }
-  const oreille = ax > .74 && y < .06 ? 1 : 0, hl = y - ligne(x, z); m(POIL, ss(-.02, .10, hl) * (1 - oreille));
-  m([.13, .06, .045], .75 * ss(.020, .011, hypot(x + .50, y + .52)) * ss(.3, .5, z)); return c;
+  m([.60, .365, .245], .6 * ss(.1, .6, y) * ss(.2, .7, z)); m([.60, .365, .245], .5 * exp(-(x * x / .004 + (y + .05) ** 2 / .06)) * ss(.6, .8, z));
+  m(ROUGE, .26 * exp(-((ax - .43) ** 2 / .030 + (y + .24) ** 2 / .022)) * ss(.2, .5, z)); m(ROUGE, .24 * exp(-(x * x + (y + .33) ** 2) / .012) * ss(.8, 1.0, z)); m(ROUGE, .40 * ss(.72, .86, ax) * ss(.2, .05, y) * ss(-.5, -.3, y));
+  m([.36, .175, .115], .42 * exp(-((ax - OEIL[0]) ** 2 / .045 + (y - .045) ** 2 / .014)) * ss(.45, .65, z));
+  const hl = y - ligne(x, z), oreille = ax > .70 && y < .13 && z < .12 ? 1 : 0; m(POIL, ss(-.07, .09, hl) * (1 - oreille) * .97); return c;
 }
 
 /* ---------- Outils mèches ---------- */
@@ -108,34 +104,34 @@ const tracer = (f, o, d, T = 3) => { let t = 0; for (let i = 0; i < 110; i++) { 
 const nor = (v) => { const l = hypot(...v) || 1; return v.map((c) => c / l); }, croix = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
 const TACHES = {
-  peau: () => piece(mailler((x, y, z) => max(peau(x, y, z), -2.62 - y), [-1.25, -2.68, -1.2], [1.25, 1.4, 1.35], .0200, .010), (p, n) => { const c = couleur(...p); return [sqrt(c[0]), sqrt(c[1]), sqrt(c[2]), ao(...p, n)]; }),
-  dents: () => piece(mailler(dents, [-.5, -1.25, .5], [.5, -.6, 1.2], .0110), (p) => { const [, , s2] = bouche(p[0], p[1]); return [1, 1, 1, ss(.045, -.055, s2) * .85 + .12]; }),
-  calotte: () => piece(mailler(calotte, [-1.1, -1.0, -1.35], [1.1, 1.55, 1.1], .040), (p, n) => [1, 1, 1, ao(...p, n)]),
-  tee: () => piece(mailler(tee, [-2.35, -4.6, -1.2], [2.35, -1.85, .8], .034, .008), (p, n) => [1, 1, 1, ao(...p, n)]),
-  sourcils: () => { // une forme épaisse par sourcil, posée sur l'arcade
-    const L = []; for (const s of [-1, 1]) { const pts = [[.130, .335, .040], [.20, .372, .062], [.30, .402, .066], [.41, .398, .060], [.51, .352, .046], [.595, .285, .018]].map(([x, y, r]) => { const p = tracer(peau, [s * x, y + (s > 0 ? .012 : 0), 2], [0, 0, -1]) || [s * x, y, .8]; return [p, r]; }); L.push(pts); }
-    const f = (x, y, z) => { let d = 9; const pts = L[x < 0 ? 0 : 1]; for (let i = 1; i < pts.length; i++) d = smin(d, cap(x, y, z, pts[i - 1][0], pts[i][0], pts[i - 1][1], pts[i][1]), .02); const p = peau(x, y, z); const st = sin((abs(x) * 1.0 - y * 1.25) * 92 + noise(x * 14, y * 14, 1) * 4); return smax(d, p - .042, .03) + .0028 * st; };
-    return piece(mailler(f, [-.72, .2, .4], [.72, .52, 1.1], .0125), (p) => [1, 1, 1, 1]); },
-  boucles: () => { const SEG = 26, B = [], E = [], NB = 620;
+  peau: () => piece(mailler((x, y, z) => max(peau(x, y, z), -1.92 - y), [-1.0, -1.98, -1.2], [1.0, 1.35, 1.15], .0185, .008), (p, n) => { const c = couleur(...p); return [sqrt(c[0]), sqrt(c[1]), sqrt(c[2]), ao(...p, n)]; }),
+  calotte: () => piece(mailler(calotte, [-1.0, -.8, -1.25], [1.0, 1.45, 1.0], .036), (p, n) => [1, 1, 1, ao(...p, n)]),
+  doudoune: () => piece(mailler(doudoune, [-2.5, -4.15, -1.5], [2.5, -.8, 1.25], .034, .012), (p, n) => [1, 1, 1, ao(...p, n)]),
+  sourcils: () => { const L = []; for (const s of [-1, 1]) L.push([[.112, .202, .040], [.17, .218, .050], [.27, .244, .050], [.37, .260, .045], [.46, .250, .031], [.55, .200, .010]].map(([x, y, r]) => [tracer(peau, [s * x, y, 2], [0, 0, -1]) || [s * x, y, .7], r]));
+    const F = L.map((p) => { const o = [], n = p.length - 1, cr = (a, b, c, e, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - e) * t * t + (3 * b - a - 3 * c + e) * t ** 3); for (let i = 0; i <= 30; i++) { const u = i / 30 * n, k = min(n - 1, floor(u)), t = u - k, q = [max(0, k - 1), k, k + 1, min(n, k + 2)].map((j) => p[j]); o.push([[0, 1, 2].map((c) => cr(q[0][0][c], q[1][0][c], q[2][0][c], q[3][0][c], t)), max(.008, cr(q[0][1], q[1][1], q[2][1], q[3][1], t))]); } return o; });
+    const f = (x, y, z) => { let d = 9; const pts = F[x < 0 ? 0 : 1]; for (let i = 1; i < pts.length; i++) d = min(d, cap(x, y, z, pts[i - 1][0], pts[i][0], pts[i - 1][1], pts[i][1])); return smax(d, peau(x, y, z) - .016, .024); };
+    return piece(mailler(f, [-.66, .1, .35], [.66, .40, 1.0], .0105, .016), () => [1, 1, 1, 1]); },
+  boucles: () => { const SEG = 28, B = [], E = [], NB = 1050;
     for (let i = 0; i < NB; i++) {
       const yy = 1 - 2 * (i + .5) / NB, a = i * 2.39996 + R() * .3, r = sqrt(1 - yy * yy), dir = [cos(a) * r, yy, sin(a) * r], p = tracer(calotte, [dir[0] * 2.6, .3 + dir[1] * 2.6, -.12 + dir[2] * 2.6], dir.map((v) => -v)); if (!p) continue;
-      const hl = p[1] - ligne(p[0], p[2]); if (hl < -.02) continue; if (abs(p[0]) > .72 && p[1] < .16 && p[2] > -.45 && p[2] < .30) continue;
-      const n = grad(crane, ...p), haut = ss(.30, .95, p[1]), avant = ss(.25, .80, p[2]) * ss(.45, .8, p[1]), L = mix(.24, .46, haut) * (.8 + R() * .45) + avant * .16, rad = mix(.055, .098, haut) * (.8 + R() * .45), tours = mix(1.25, 1.75, R()), sens = R() < .5 ? -1 : 1, ph = R() * 6.283, tomb = mix(.020, .040, R());
-      let d = nor([n[0] + (R() - .5) * .7, n[1] * .8 + (R() - .5) * .6, n[2] + (R() - .5) * .7 + avant * .35]), c = p.map((v, k) => v - n[k] * .06); const pts = [];
-      for (let s = 0; s <= SEG; s++) { const t = s / SEG, w = nor(abs(d[1]) < .9 ? croix(d, [0, 1, 0]) : croix(d, [1, 0, 0])), u = croix(d, w), th = ph + sens * t * tours * 6.283, q = rad * ss(0, .22, t) * (1 - .35 * t); let P = [0, 1, 2].map((k) => c[k] + (w[k] * cos(th) + u[k] * sin(th)) * q); const dd = peau(...P); if (dd < .05 && t > .1) { const gg = grad(peau, ...P); P = P.map((v, k) => v + gg[k] * (.05 - dd)); } pts.push(...P);
-        c = c.map((v, k) => v + d[k] * L / SEG); d = nor([d[0], d[1] - tomb - .030 * avant, d[2] + avant * .020]); }
-      B.push(pts); E.push(mix(.046, .060, haut) * (.85 + R() * .35));
+      const hl = p[1] - ligne(p[0], p[2]); if (hl < .03) continue; if (abs(p[0]) > .68 && p[1] < .22 && p[2] > -.42 && p[2] < .30) continue; if (abs(p[0]) > .56 && p[1] < .36 && p[2] > -.10 && p[2] < .60) continue;
+      const n = grad(crane, ...p), haut = ss(.25, .85, p[1]), avant = ss(.25, .75, p[2]) * ss(.42, .75, p[1]), L = mix(.15, .37, haut) * (.8 + R() * .4) + avant * .17, rad = mix(.042, .076, haut) * (.8 + R() * .4), tours = mix(1.3, 1.9, R()), sens = R() < .5 ? -1 : 1, ph = R() * 6.283, tomb = mix(.018, .040, R());
+      let d = nor([n[0] + (R() - .5) * .6, n[1] * .8 + (R() - .5) * .5, n[2] + (R() - .5) * .6 + avant * .35]), c = p.map((v, k) => v - n[k] * .05); const pts = []; let touche = 0;
+      for (let s = 0; s <= SEG; s++) { const t = s / SEG, w = nor(abs(d[1]) < .9 ? croix(d, [0, 1, 0]) : croix(d, [1, 0, 0])), u = croix(d, w), th = ph + sens * t * tours * 6.283, q = rad * ss(0, .22, t) * (1 - .25 * t); let P = [0, 1, 2].map((k) => c[k] + (w[k] * cos(th) + u[k] * sin(th)) * q); const dd = peau(...P); if (dd < .035 && t > .1) { touche++; const gg = grad(peau, ...P); P = P.map((v, k) => v + gg[k] * (.035 - dd)); } pts.push(...P);
+        c = c.map((v, k) => v + d[k] * L / SEG); d = nor([d[0], d[1] - tomb - .034 * avant, d[2] + avant * .018]); }
+      if (touche > 3 && abs(p[0]) > .48 && p[1] < .66 && p[2] > -.35) continue;
+      B.push(pts); E.push(mix(.026, .037, haut) * (.85 + R() * .35));
     } return mech(B, E, SEG); },
+  /* autocollants cousus sur la doudoune : [nom, x, y, largeur, hauteur, rotation] */
   stickers: () => { const S = [], P = [], N = [], UV = [], I = [], G = 14;
-    /* [nom, départ du rayon, largeur, hauteur, rotation] */
-    const POSE = [['bac', [-.56, -.24, 2], .27, .27, .14], ['mmi', [0, -.17, 2.5], .30, .145, -.06], ['paris', [.56, -.30, 2], .22, .30, -.16], ['ballon', [-.41, -.555, 2], .17, .17, .1], ['manette', [-.60, -.62, 1.6], .24, .18, -.25], ['vinyle', [.52, -.60, 2], .18, .18, 0], ['coccinelle', [.60, .20, 1.8], .15, .15, .5], ['fleches', [-.60, .18, 1.8], .15, .15, .1], ['damier', [.52, -.90, 1.6], .20, .155, .22], ['macaron', [-.12, .575, 2.5], .20, .20, .12], ['coeur', [-.50, -.93, 1.5], .13, .13, -.3], ['curseur', [.62, -.05, 1.8], .12, .12, .1]];
-    for (const [nom, o, w, h, rot] of POSE) { const biais = abs(o[0]) > .5, d0 = biais ? nor([-o[0] * .9, 0, -1]) : [0, 0, -1], c = tracer(peau, biais ? [o[0] - d0[0] * 1.4, o[1], .55 - d0[2] * 1.4] : [o[0], o[1], 2.5], d0, 5); if (!c) { console.log('raté', nom); continue; }
-      let n = [0, 0, 0]; for (let i = 0; i < 30; i++) { const g2 = grad(peau, c[0] + (R() - .5) * w * .8, c[1] + (R() - .5) * h * .8, c[2]); n = n.map((v, k) => v + g2[k]); } n = nor(n); if (nom === 'mmi') n = nor([0, n[1], n[2]]);
+    const POSE = [['macaron', .62, -2.62, .44, .44, .10], ['mmi', -.62, -2.58, .52, .25, -.08], ['bac', -1.12, -2.95, .36, .39, .16], ['paris', 1.16, -3.02, .30, .40, -.12], ['ballon', -.52, -3.12, .28, .28, 0], ['damier', .56, -3.20, .34, .26, .12], ['manette', -1.66, -3.10, .34, .25, -.2], ['vinyle', 1.68, -3.16, .28, .28, 0], ['coccinelle', -.98, -2.40, .20, .22, .4], ['fleches', 1.02, -2.46, .22, .20, .1], ['coeur', -1.44, -2.55, .18, .18, -.2], ['curseur', .36, -2.98, .17, .19, .1]];
+    for (const [nom, x, y, w, h, rot] of POSE) { const c = tracer(doudoune, [x, y, 2], [0, 0, -1], 4); if (!c) { console.log('raté', nom); continue; } let n = [0, 0, 0]; for (let i = 0; i < 40; i++) { const g2 = grad(doudoune, c[0] + (R() - .5) * w, c[1] + (R() - .5) * h, c[2]); n = n.map((v, k) => v + g2[k]); } n = nor([n[0], n[1] * .5, n[2]]);
       let tx = nor(croix([0, 1, 0], n)), ty = croix(n, tx); const cr = cos(rot), sr = sin(rot);[tx, ty] = [tx.map((v, k) => v * cr + ty[k] * sr), ty.map((v, k) => v * cr - tx[k] * sr)];
-      const b = P.length / 3; for (let j = 0; j <= G; j++) for (let i = 0; i <= G; i++) { const u = i / G, v = j / G, q = [0, 1, 2].map((k) => c[k] + tx[k] * (u - .5) * w + ty[k] * (v - .5) * h + n[k] * .5), t = tracer(peau, q, n.map((e) => -e), 1.2) || q, m = grad(peau, ...t, .035); P.push(...t.map((e, k) => e + m[k] * .008)); N.push(...m.slice(0, 3)); UV.push(u, v); }
+      const b = P.length / 3; for (let j = 0; j <= G; j++) for (let i = 0; i <= G; i++) { const u = i / G, v = j / G, q = [0, 1, 2].map((k) => c[k] + tx[k] * (u - .5) * w + ty[k] * (v - .5) * h + n[k] * .4), t = tracer(doudoune, q, n.map((e) => -e), 1.2) || q, m = grad(doudoune, ...t, .05); P.push(...t.map((e, k) => e + m[k] * .014)); N.push(...m.slice(0, 3)); UV.push(u, v); }
       const i0 = I.length; for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const a = b + j * (G + 1) + i; I.push(a, a + 1, a + G + 2, a, a + G + 2, a + G + 1); }
       S.push({ nom, c: c.map((v) => +v.toFixed(3)), n: n.map((v) => +v.toFixed(3)), i0, ni: I.length - i0, v0: b, nv: (G + 1) ** 2, w, h }); }
-    return { liste: S, tab: { p: new Float32Array(P), nr: new Float32Array(N), uv: new Float32Array(UV), i: new Uint16Array(I) }, n: P.length / 3, ni: I.length }; },
+    const zip = []; for (const s of [-1, 1]) for (let i = 0; i <= 90; i++) { const y = -1.40 - i * .029, h = (y + 1.62) / .46, x = s * (y > -1.95 ? .135 + .20 * max(0, h + .4) + .03 : .03 + .10 * ss(-2.15, -1.95, y)), t = tracer(doudoune, [x, y, 2], [0, 0, -1], 4) || [x, y, .5]; zip.push(...t.map((v) => +v.toFixed(3))); }
+    return { liste: S, zip, oreille: tracer(peau, [2.4, -.10, .09], [-1, 0, 0], 4), tab: { p: new Float32Array(P), nr: new Float32Array(N), uv: new Float32Array(UV), i: new Uint16Array(I) }, n: P.length / 3, ni: I.length }; },
 };
 function piece({ P, N, I }, extra) {
   const n = P.length / 3, lo = [9, 9, 9], hi = [-9, -9, -9]; for (let i = 0; i < P.length; i++) { lo[i % 3] = min(lo[i % 3], P[i]); hi[i % 3] = max(hi[i % 3], P[i]); }
