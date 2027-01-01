@@ -34,12 +34,12 @@ export function jouerIntro({ cible, pret, fin }) {
     gr = gr.filter((p) => (p.v -= dt * p.d) > 0); for (const p of gr) { p.vy += 620 * dt; p.x += p.vx * dt; p.y += p.vy * dt; x.globalAlpha = p.v; x.fillStyle = p.c ? (p.v > .6 ? '#fff0dc' : '#ff8a3c') : '#b9bfc6'; x.fillRect(p.x, p.y, p.r, p.r * (p.c ? 2 : 1)); } requestAnimationFrame(boucle); })(av);
   const ecran = (px, py) => { const r = svg.getBoundingClientRect(); return [r.left + (px + 20) / 572 * r.width, r.top + (py + 20) / 141 * r.height]; };
 
-  const o = { p: 0 }; let brume = 0;
-  const maj = () => { const v = Math.round(o.p * 100); num.textContent = v; num.style.transform = `translateX(${o.p * (W - num.offsetWidth - parseFloat(getComputedStyle(num).left) * 2)}px)`;
+  clearInterval(window.__compte); const deja = (+num.textContent || 0) / 100, o = { p: 0 };
+  const maj = () => { const av = deja + (1 - deja) * o.p; num.textContent = Math.round(av * 100); num.style.transform = `translateX(${av * (W - num.offsetWidth - parseFloat(getComputedStyle(num).left) * 2)}px)`;
     for (const l of laser) { const q = Math.min(1, Math.max(0, (o.p - l.a) / .34)); l.p.setAttribute('stroke-dashoffset', 1 - q); const actif = q > 0 && q < 1; l.t.setAttribute('opacity', actif ? .75 + Math.random() * .25 : 0); if (actif) { const c = l.p.getPointAtLength(q * l.L); l.t.setAttribute('cx', c.x + l.x); l.t.setAttribute('cy', c.y); if (Math.random() < .55) jet(...ecran(c.x + l.x, c.y), 2, 150); } } };
   const sortir = () => { if (fini) return; fini = true; removeEventListener('resize', taille); boite.remove(); fin(); };
   const tl = gsap.timeline({ onComplete: sortir });
-  tl.from(svg, { opacity: 0, duration: .5 }).to(o, { p: 1, duration: 2.5, ease: 'power1.inOut', onUpdate: maj }, .2).addPause('+=0', () => pret.then(() => tl.play()))
+  tl.from(svg, { opacity: 0, duration: .5 }).to(o, { p: 1, duration: 2.5, ease: 'power1.inOut', onUpdate: maj }, .2).addPause('+=0', () => { boite.classList.add('attend'); pret.then(() => { boite.classList.remove('attend'); tl.play(); }); })
     .add('casse', '+=.18').add(() => { for (const e of eclats) jet(...ecran(e.cx, e.cy), 10, 330, false); jet(...ecran(266, 50), 60, 420); }, 'casse')
     .to(num, { yPercent: 130, opacity: 0, duration: .5, ease: 'power3.in' }, 'casse');
   eclats.forEach((e, i) => { const d = Math.random() * .14 + (e.r ? 0 : .06), k = (e.cx - 266) / 266;

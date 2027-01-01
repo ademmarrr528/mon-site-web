@@ -136,6 +136,7 @@ Une deuxième version du portfolio, entièrement en 3D. Un personnage de dessin 
 - **Le rythme du défilement** : la ligne `RYTHME` dans `adem/js/main.js` (accueil, présentation, parcours), avec les hauteurs `.hero`, `.bonj` et `.parc` dans `adem/style.css`.
 - **Le teint du personnage** : la ligne `TEINT` dans `adem/js/avatar.js` (plus bas = plus bronzé).
 - **Remplacer un projet** : supprime son bloc et mets le nouveau à sa place. Les compteurs et la galerie se recalculent tout seuls.
+- **Sur téléphone** : menu plein écran, personnage allégé (`modele/adem-leger.bin`, même visage), le bouton « retour » ferme les fenêtres et le site garde sa place quand on tourne l'écran. Si la 3D ne peut pas démarrer, `adem/js/secours.js` affiche une version classique de la page.
 - **Ton e-mail et tes réseaux** se remplissent dans `adem/js/reglages.js`. Tant qu'une ligne est vide, le lien reste caché.
 - **Le personnage** est sculpté en code dans `adem/outils/sculpter.mjs` (`node adem/outils/sculpter.mjs` pour le recalculer), puis habillé et animé dans `adem/js/avatar.js`. Aucun modèle 3D ni photo importés.
 

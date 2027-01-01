@@ -58,8 +58,17 @@ export function studio(rendu) {
 }
 
 let cle = 0;
+/* remet en place les nombres rangés par ranger(), dans outils/sculpter.mjs */
+function demeler(man, buf) {
+  for (const { range = [] } of Object.values(man.pieces)) for (const [o, lg, nc, sz] of range) {
+    const s = new Uint8Array(buf.slice(o, o + lg * sz)), T2 = sz === 1 ? Uint8Array : sz === 2 ? Uint16Array : Uint32Array, t = new T2(buf, o, lg), n = lg / nc;
+    for (let j = 0, k = 0; j < nc; j++, k += n * sz) { let a = 0; for (let i = 0; i < n; i++) { let d = s[k + i]; for (let b = 1; b < sz; b++) d += s[k + b * n + i] * 256 ** b; t[i * nc + j] = a = (a + d) % 256 ** sz; } }
+  }
+  return buf;
+}
 export async function creerAvatar(rendu, base = '', leger = false) {
-  const [man, buf] = await Promise.all([fetch(base + 'modele/adem.json').then((r) => r.json()), fetch(base + 'modele/adem.bin').then((r) => r.arrayBuffer()).then((b) => { const t = new Uint8Array(b, 0, 2); return t[0] === 31 && t[1] === 139 ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; })]);
+  const nom = base + 'modele/adem' + (leger ? '-leger' : ''), lit = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r; });
+  const [man, buf] = await Promise.all([lit(nom + '.json').then((r) => r.json()), lit(nom + '.bin').then((r) => r.arrayBuffer()).then((b) => { const t = new Uint8Array(b, 0, 2); return t[0] === 31 && t[1] === 139 ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; })]); demeler(man, buf);
   const U = { uTete: { value: new T.Vector3() }, uPivot: { value: PIVOT }, uSourire: { value: 0 }, uClin: { value: new T.Vector2() }, uSouffle2: { value: 0 }, uT: { value: 0 }, uInertie: { value: new T.Vector3() }, uCle: { value: new T.Vector3(-.52, .52, .72).normalize() }, uCleC: { value: new T.Color('#fff') }, uCont: { value: new T.Color('#a9c6ff') }, uCont2: { value: 1 } };
   const g = new T.Group(), tete = new T.Group(), corps = new T.Group(), dans = new T.Group(); g.add(corps, tete); tete.position.copy(PIVOT); tete.rotation.order = 'YXZ'; dans.position.copy(PIVOT).negate(); tete.add(dans);
   const ajoute = (m, v, f, plus = {}) => { const id = 'adem' + cle++; m.customProgramCacheKey = () => id; m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U, plus); v(s); f(s); }; return m; };

@@ -8,9 +8,13 @@
 <meta name="theme-color" content="#000000">
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preload" href="fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="modele/adem.bin" as="fetch" crossorigin>
+<link rel="preload" href="modele/adem.bin" as="fetch" crossorigin media="(pointer:fine) and (min-width:600px) and (min-height:600px)">
+<link rel="preload" href="modele/adem-leger.bin" as="fetch" crossorigin media="(pointer:coarse),(pointer:none),(max-width:599px),(max-height:599px)">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<link rel="modulepreload" href="vendor/three.module.js">
+<link rel="modulepreload" href="vendor/three.core.js">
+<link rel="modulepreload" href="js/avatar.js">
 </head>
 <body>
 <a class="skip" href="#projets">Aller aux projets</a>
@@ -20,6 +24,7 @@
 <div class="intro" id="intro">
   <svg id="dalle" viewBox="-20 -20 572 141" aria-hidden="true"></svg>
   <canvas id="etincelles"></canvas>
+  <p class="intro__att">Encore un instant…</p>
   <p class="intro__num" aria-hidden="true">0</p>
   <button class="intro__skip" type="button">Passer</button>
 </div>
@@ -27,7 +32,7 @@
 <header class="nav">
   <a class="nav__nom" href="#top" aria-label="Adem Marine, retour en haut">Adem Marine</a>
   <nav aria-label="Navigation principale"><a href="#parcours">Parcours</a><a href="#projets">Projets</a><a href="#galerie">Tout voir</a><a href="#contact">Contact</a></nav>
-  <div class="nav__fin"><button class="son" type="button" aria-pressed="false" aria-label="Son d'ambiance"><i></i><i></i><i></i><i></i></button><a class="btn btn--s" href="#contact">Me contacter</a></div>
+  <div class="nav__fin"><button class="son" type="button" aria-pressed="false" aria-label="Son d'ambiance"><i></i><i></i><i></i><i></i></button><a class="btn btn--s" href="#contact">Me contacter</a><button class="nav__m" type="button" aria-haspopup="dialog" aria-label="Ouvrir le menu"><i></i><i></i></button></div>
 </header>
 <div class="jauge" aria-hidden="true"><i></i></div>
 
@@ -121,6 +126,13 @@
   </div>
   <div class="apercu" id="apercu" aria-hidden="true"></div>
 </dialog>
+<dialog id="menu" aria-label="Menu">
+  <div class="menu">
+    <button class="fiche__x" type="button" aria-label="Fermer le menu">✕</button>
+    <nav aria-label="Menu"><a href="#top">Accueil</a><a href="#parcours">Parcours</a><a href="#projets">Projets</a><a href="#galerie">Tout voir</a><a href="#contact">Contact</a></nav>
+    <button class="menu__s" type="button">Mettre le son d'ambiance</button>
+  </div>
+</dialog>
 <dialog id="fiche" aria-labelledby="fiche-t"><div class="fiche__in"></div></dialog>
 <div class="etiq" id="etiq" aria-hidden="true"></div>
 <svg class="eclat" id="eclat" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10C.9-2.6 2.6-.9 10 0C2.6.9.9 2.6 0 10C-.9 2.6-2.6.9-10 0C-2.6-.9-.9-2.6 0-10Z"/></svg>
@@ -128,6 +140,7 @@
 <p id="toast" role="status"></p>
 <noscript><style>.intro{display:none}</style></noscript>
 <script src="js/projets.js"></script>
+<script src="js/secours.js"></script>
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
 <script type="module" src="js/main.js"></script>

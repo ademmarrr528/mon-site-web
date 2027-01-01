@@ -60,7 +60,7 @@ window.PROJETS = [
     titre: 'G20 Bel été',
     mur: [0, 1],
     vedette: [[0, "L'affiche, dans la vitrine"], [3, 'Devant le magasin'], [1, 'La version panneau de rue']],
-    tel: [['image', "L'affiche de l'été", .5, 1], [4, "En vrai, sur la porte d'un magasin"], [1, 'La version panneau de rue']],
+    tel: [['image', "L'affiche de l'été", .5, 1], [4, 'En vrai, en magasin'], [1, 'La version panneau de rue']],
     client: 'Supermarchés G20',
     type: 'Affiche, vitrine magasin',
     annee: 2026,

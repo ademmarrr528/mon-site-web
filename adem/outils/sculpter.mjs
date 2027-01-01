@@ -1,5 +1,5 @@
 /* Sculpte le personnage en code (champ de distance → maillage) : node outils/sculpter.mjs
-   Sort modele/adem.bin + modele/adem.json, lus par js/avatar.js. Repère : les yeux sont à y = 0, le visage regarde vers +z. */
+   Sort modele/adem.bin + .json et modele/adem-leger.bin + .json (téléphones), lus par js/avatar.js. Repère : les yeux sont à y = 0, le visage regarde vers +z. */
 import { writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
@@ -149,10 +149,13 @@ function coiffure() {
   return { n: L.length, seg: SEG, e: L.map((m) => +m.e.toFixed(4)), tab: { p: f, nr: nn } };
 }
 
+/* finesse du maillage du hoodie et du crâne : 1 pour les ordinateurs, plus large pour la version légère des téléphones.
+   Le visage reste identique partout : plus large, le contour des yeux et de la bouche devient dentelé. */
+const FIN = workerData?.fin || 1;
 const TACHES = {
   peau: () => piece(mailler((x, y, z) => max(peau(x, y, z), -1.98 - y), [-1.05, -2.04, -1.15], [1.05, 1.32, 1.1], .0205, .008), (p, n) => { const c = couleur(...p); return [sqrt(c[0]), sqrt(c[1]), sqrt(c[2]), ao(...p, n)]; }),
-  calotte: () => piece(mailler(calotte, [-1.0, -.9, -1.25], [1.0, 1.45, 1.0], .046), (p, n) => [1, 1, 1, ao(...p, n)]),
-  hoodie: () => piece(mailler(hoodie, [-2.1, -4.15, -1.6], [2.1, -.7, 1.1], .038, .014), (p, n) => [1, 1, 1, ao(...p, n)]),
+  calotte: () => piece(mailler(calotte, [-1.0, -.9, -1.25], [1.0, 1.45, 1.0], .046 * FIN), (p, n) => [1, 1, 1, ao(...p, n)]),
+  hoodie: () => piece(mailler(hoodie, [-2.1, -4.15, -1.6], [2.1, -.7, 1.1], .038 * FIN, .014), (p, n) => [1, 1, 1, ao(...p, n)]),
   dents: () => piece(mailler(dents, [-.40, -.72, .20], [.40, -.42, .90], .0085, .004), (p) => [1, 1, 1, ss(.36, .12, abs(p[0]))]),
   /* sourcils épais, francs vers le nez et effilés dehors */
   sourcils: () => { const F = [-1, 1].map((s) => { const K = [[.128, .262, .046], [.21, .288, .058], [.32, .296, .059], [.43, .272, .050], [.53, .212, .034], [.60, .148, .012]], n = K.length - 1, o = []; for (let i = 0; i <= 40; i++) { const u = i / 40 * n, k = min(n - 1, floor(u)), t = u - k, q = [max(0, k - 1), k, k + 1, min(n, k + 2)].map((j) => K[j]), cr = (c) => .5 * (2 * q[1][c] + (q[2][c] - q[0][c]) * t + (2 * q[0][c] - 5 * q[1][c] + 4 * q[2][c] - q[3][c]) * t * t + (3 * q[1][c] - q[0][c] - 3 * q[2][c] + q[3][c]) * t ** 3), x = s * cr(0), y = cr(1); o.push([tracer(peau, [x, y, 2], [0, 0, -1]) || [x, y, .7], max(.006, cr(2))]); } return o; });
@@ -160,7 +163,7 @@ const TACHES = {
     return piece(mailler(f, [-.68, .10, .35], [.68, .42, 1.0], .0115, .010), () => [1, 1, 1, 1]); },
   /* cordons de la capuche */
   cordons: () => { const F = [-1, 1].map((s) => { const o = []; for (let i = 0; i <= 26; i++) { const t = i / 26, y = -1.88 - t * (s < 0 ? .98 : .90), x = s * (.245 + .030 * sin(t * 2.6)) + .012 * sin(t * 7), q = tracer(hoodie, [x, y, 2], [0, 0, -1], 4); o.push([q[0], q[1], q[2] + (i ? .026 : -.02)]); } return o; });
-    const f = (x, y, z) => { let d = 9; const P = F[x < 0 ? 0 : 1]; for (let i = 1; i < P.length; i++) d = min(d, cap(x, y, z, P[i - 1], P[i], .031)); return d; }; const p = piece(mailler(f, [-.42, -2.95, .2], [.42, -1.75, 1.0], .0125, .008), () => [1, 1, 1, 1]); return { ...p, bouts: F.map((q) => q[q.length - 1].map((v) => +v.toFixed(3))) }; },
+    const f = (x, y, z) => { let d = 9; const P = F[x < 0 ? 0 : 1]; for (let i = 1; i < P.length; i++) d = min(d, cap(x, y, z, P[i - 1], P[i], .031)); return d; }; const p = piece(mailler(f, [-.42, -2.95, .2], [.42, -1.75, 1.0], .0125 * (1 + (FIN - 1) * .7), .008), () => [1, 1, 1, 1]); return { ...p, bouts: F.map((q) => q[q.length - 1].map((v) => +v.toFixed(3))) }; },
   boucles: coiffure,
   /* autocollants cousus sur la hoodie : [nom, x, y, largeur, hauteur, rotation] */
   stickers: () => { const S = [], P = [], N = [], UV = [], I = [], G = 14;
@@ -179,10 +182,17 @@ function piece({ P, N, I }, extra) {
   return { n, lo, hi, ni: I.length, u32: n >= 65536, tab: { p: q, nr: nn, c, i: n < 65536 ? new Uint16Array(I) : new Uint32Array(I) } };
 }
 
-if (!isMainThread) parentPort.postMessage(TACHES[workerData]());
-else {
-  const t0 = Date.now(), noms = Object.keys(TACHES), res = await Promise.all(noms.map((n) => new Promise((ok, ko) => { const w = new Worker(new URL(import.meta.url), { workerData: n }); w.on('message', ok); w.on('error', ko); })));
+/* chaque colonne de nombres devient une suite d'écarts, octets forts et faibles séparés : le fichier compressé est deux fois
+   plus petit, sans rien perdre. C'est demeler(), dans js/avatar.js, qui remet tout en place. */
+function ranger(t, nc) {
+  const sz = t.BYTES_PER_ELEMENT, n = t.length / nc, o = Buffer.alloc(t.byteLength), M = 2 ** (8 * sz); let k = 0;
+  for (let j = 0; j < nc; j++) { const d = new Float64Array(n); let a = 0; for (let i = 0; i < n; i++) { const v = t[i * nc + j]; d[i] = (((v - a) % M) + M) % M; a = v; } for (let b = 0; b < sz; b++) for (let i = 0; i < n; i++) o[k++] = Math.floor(d[i] / 256 ** b) & 255; }
+  return o;
+}
+if (!isMainThread) parentPort.postMessage(TACHES[workerData.nom]());
+else for (const [fichier, fin] of [['adem', 1], ['adem-leger', 1.55]]) {
+  const t0 = Date.now(), noms = Object.keys(TACHES), res = await Promise.all(noms.map((n) => new Promise((ok, ko) => { const w = new Worker(new URL(import.meta.url), { workerData: { nom: n, fin } }); w.on('message', ok); w.on('error', ko); })));
   const parts = [], man = { oeil: OEIL, ro: RO, pieces: {} }; let off = 0;
-  noms.forEach((nom, i) => { const { tab, ...d } = res[i]; for (const k in tab) { const b = Buffer.from(tab[k].buffer, tab[k].byteOffset, tab[k].byteLength), p = (4 - b.length % 4) % 4; d[k] = off; parts.push(b, Buffer.alloc(p)); off += b.length + p; } man.pieces[nom] = d; console.log(nom, d.n, d.ni ? d.ni / 3 + ' faces' : ''); });
-  writeFileSync(new URL('../modele/adem.bin', import.meta.url), gzipSync(Buffer.concat(parts), { level: 9 })); writeFileSync(new URL('../modele/adem.json', import.meta.url), JSON.stringify(man)); console.log((off / 1024 | 0) + ' Ko', Date.now() - t0, 'ms');
+  noms.forEach((nom, i) => { const { tab, ...d } = res[i]; for (const k in tab) { const b = nom === 'stickers' ? Buffer.from(tab[k].buffer, tab[k].byteOffset, tab[k].byteLength) : ranger(tab[k], k === 'i' ? 1 : nom === 'boucles' && k === 'p' ? 3 : 4), p = (4 - b.length % 4) % 4; d[k] = off; if (nom !== 'stickers') (d.range ||= []).push([off, tab[k].length, k === 'i' ? 1 : nom === 'boucles' && k === 'p' ? 3 : 4, tab[k].BYTES_PER_ELEMENT]); parts.push(b, Buffer.alloc(p)); off += b.length + p; } man.pieces[nom] = d; console.log(nom, d.n, d.ni ? d.ni / 3 + ' faces' : ''); });
+  writeFileSync(new URL(`../modele/${fichier}.bin`, import.meta.url), gzipSync(Buffer.concat(parts), { level: 9 })); writeFileSync(new URL(`../modele/${fichier}.json`, import.meta.url), JSON.stringify(man)); console.log(fichier, (off / 1024 | 0) + ' Ko', Date.now() - t0, 'ms');
 }
