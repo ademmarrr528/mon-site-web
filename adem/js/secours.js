@@ -24,7 +24,7 @@
     }).join('');
     d.querySelectorAll('a[href="#galerie"]').forEach(function (a) { a.href = '#projets'; });
     import(new URL('js/reglages.js', d.baseURI).href).then(function (m) {
-      var e = m.CONTACT.email; if (!e) return; d.getElementById('reseaux').innerHTML = '<a href="mailto:' + sur(e) + '">' + sur(e) + '</a>';
+      var e = m.CONTACT.email, cv = m.CONTACT.cv; if (!e) return; d.getElementById('reseaux').innerHTML = '<a href="mailto:' + sur(e) + '">' + sur(e) + '</a>' + (cv ? '<a href="' + sur(cv) + '" target="_blank" rel="noopener">Mon CV</a>' : '');
       d.getElementById('ecrire').addEventListener('click', function () { location.href = 'mailto:' + e; });
     });
   };

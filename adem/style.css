@@ -127,7 +127,8 @@ dialog::-webkit-scrollbar{display:none}dialog[open]{animation:ouvre .95s var(--e
 .fin .colle::before{content:'';position:absolute;inset:auto calc(var(--m)*-1) 0;height:max(47%,330px);background:linear-gradient(#e6ecea00,#e6eceadb 30%,#e6eceadb 72%,#e6ecea00)}.fin .colle>*{position:relative}.fin__b{grid-template-columns:1fr;justify-items:start;gap:14px;margin-bottom:3vh}.fin__b .btn{padding:16px 28px}.fin__r{justify-self:start}.fin__r a{padding:11px 0;margin:-11px 0}.fin .fin__h{top:auto;margin-bottom:12px}
 }
 /* très petits téléphones */
-@media(max-width:345px) and (max-aspect-ratio:17/20){.pj h2{font-size:28px;white-space:nowrap}.proj__v{font-size:12.5px;gap:9px}.proj__n{font-size:12px}.fin__h .t2{font-size:30px;white-space:nowrap}.fin__b .btn{padding:14px 24px}}
+@media(max-width:345px) and (max-aspect-ratio:17/20){.pj h2{font-size:28px;white-space:nowrap}.proj__v{font-size:12.5px;gap:9px}.proj__n{font-size:12px}.fin__h .t2{font-size:30px;white-space:nowrap}.fin__b .btn{padding:14px 24px}.hero__txt{font-size:14px;letter-spacing:-.02em;max-width:none;white-space:nowrap}.fin__r{gap:14px}.fin__b .note{text-wrap:balance}}
+@media(max-height:480px) and (min-aspect-ratio:17/20){.fin__b{align-items:end}.fin__b .btn{padding:14px 24px}}
 /* téléphone à l'horizontale : pas la place pour la légende */
 @media(max-height:480px) and (min-aspect-ratio:17/20){#leg{display:none}}
 @media(prefers-reduced-motion:reduce){.grain,.hero__sc i,.son i{animation:none!important}.noir{display:none}.js .rv .l>span,.js .fd,.pas li>*,.pj>*{transition-duration:.01s!important;transition-delay:0s!important}dialog[open],dialog.ferme{animation-duration:.01s}}

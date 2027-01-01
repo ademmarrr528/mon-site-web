@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>CV Adem Marine, graphiste et direction artistique</title>
+<!-- CV au format A4, dans la DA du portfolio. Pour le modifier : change les textes ici, puis « node adem/outils/cv/fabriquer.js ».
+     Le numéro de téléphone n'est jamais écrit ici, car ce fichier est public. -->
+<style>
+/* deux graisses figées : une police variable serait mal intégrée dans le PDF */
+@font-face{font-family:'Inter Tight';src:url(inter-tight-500.woff2) format('woff2');font-weight:100 599}
+@font-face{font-family:'Inter Tight';src:url(inter-tight-650.woff2) format('woff2');font-weight:600 900}
+@font-face{font-family:'JB Mono';src:url(../../fonts/jetbrains-mono-latin-400-normal.woff2) format('woff2')}
+@page{size:210mm 297mm;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--encre:#0c0d0e;--gris:#4d5557;--vif:#ff5a1f;--vifF:#c93c08;--papier:#eef2f0}
+html,body{width:210mm;height:297mm}
+body{background:var(--papier);color:var(--encre);font:500 9.3pt/1.42 'Inter Tight',sans-serif;letter-spacing:-.003em;padding:8mm;display:flex;flex-direction:column;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+a{color:inherit;text-decoration:none}ul{list-style:none}
+.scene{position:relative;height:82mm;border-radius:7mm;overflow:hidden;background:url(scene.jpg) 50% 50%/cover;flex:none}
+.scene p{position:absolute;top:6mm;font-weight:640;font-size:10.5pt;letter-spacing:-.02em}
+.scene p{top:4.2mm;border-radius:99px;padding:1.9mm 4.4mm;font-size:9.6pt;letter-spacing:-.01em}.scene .g{left:5mm;background:#eef2f0}.scene .d{right:5mm;background:var(--vif)}
+.tete{display:grid;grid-template-columns:1fr auto;align-items:end;gap:8mm;padding:6.2mm 2mm 5.4mm;border-bottom:.35mm solid #0c0d0e}
+h1{font-weight:660;font-size:43pt;line-height:.86;letter-spacing:-.045em;word-spacing:.07em}
+.tete h1+p{margin-top:2.6mm;font-size:12pt;font-weight:560;letter-spacing:-.015em}
+.stage{text-align:right;font-size:10pt;line-height:1.42}.stage b{display:block;font-weight:660;font-size:13.4pt;letter-spacing:-.015em;word-spacing:.04em;line-height:1.2;margin-bottom:.8mm}
+.corps{flex:1;display:grid;grid-template-columns:50mm 1fr;gap:9mm;padding:5.6mm 2mm 0;min-height:0}
+.col{display:flex;flex-direction:column;justify-content:space-between}
+h2{font:400 7.6pt/1 'JB Mono',monospace;color:var(--vifF);margin-bottom:2.4mm}
+h3{font-weight:660;font-size:11.6pt;line-height:1.16;letter-spacing:-.012em;word-spacing:.03em}
+.ou{color:var(--gris)}.an{font-weight:700;font-size:10.5pt;letter-spacing:-.02em;color:var(--vifF);font-variant-numeric:tabular-nums;line-height:1.25}
+.ligne{display:grid;grid-template-columns:24mm 1fr}.an{white-space:nowrap}.ligne+.ligne{margin-top:3.5mm}
+.ligne ul{margin-top:1.1mm}.ligne ul{list-style:disc;padding-left:3.6mm}.ligne li::marker{color:var(--vif)}
+.g dt{font-weight:660}.g dd+dt{margin-top:1.7mm}
+.projets{display:grid;grid-template-columns:repeat(5,1fr);gap:2.6mm}.projets img{display:block;width:100%;aspect-ratio:1/1.22;object-fit:cover;border-radius:2.4mm}.projets b{display:block;font-weight:640;font-size:8.6pt;line-height:1.2;margin-top:1.5mm;letter-spacing:-.005em}.projets span{display:block;font-size:7.7pt;line-height:1.25;color:var(--gris)}
+.qr{display:flex;align-items:center;gap:3.4mm;background:#fff;border-radius:4mm;padding:3mm}.qr svg,.qr img{width:17mm;height:17mm;flex:none;display:block}.qr b{display:block;font-weight:660;font-size:10.4pt;letter-spacing:-.01em;word-spacing:.03em;line-height:1.2}.qr span{font-size:8.4pt;line-height:1.25;color:var(--gris);display:block}
+</style>
+</head>
+<body>
+<header class="scene"><p class="g">ademmarine.com</p><p class="d">Disponible dès le 15 mars 2027</p></header>
+<div class="tete">
+  <div><h1>Adem Marine</h1><p>Graphiste &amp; direction artistique, étudiant en BUT MMI</p></div>
+  <p class="stage"><b>Stage de 12 à 15 semaines</b>Blois, Orléans, Tours ou Paris<br>Agence, studio ou entreprise</p>
+</div>
+<main class="corps">
+  <div class="col g">
+    <section><h2>Contact</h2><p><a href="mailto:ademmarine2006@gmail.com">ademmarine2006@gmail.com</a></p><p id="tel" hidden></p><p>Paris (75) et Blois (41)</p></section>
+    <section><h2>Outils</h2><dl>
+      <dt>Je maîtrise</dt><dd>Photoshop, InDesign, Canva, CapCut Pro</dd>
+      <dt>Je suis à l'aise</dt><dd>Illustrator, Premiere Pro, DaVinci Resolve</dd>
+      <dt>Je progresse</dt><dd>After Effects</dd>
+      <dt>Réseaux et bureautique</dt><dd>TikTok, Reels, YouTube, Word, PowerPoint, Google Sheets</dd></dl></section>
+    <section><h2>Langues</h2><p>Français, anglais, arabe, espagnol</p></section>
+    <section><h2>Centres d'intérêt</h2><p>Football, sport automobile, graphisme sportif, culture audiovisuelle</p></section>
+    <a class="qr" href="https://ademmarine.com"><img src="qr.svg" alt="QR code vers ademmarine.com"><div><b>Mon portfolio</b><span>ademmarine.com</span></div></a>
+  </div>
+  <div class="col">
+    <section><h2>Expérience</h2>
+      <div class="ligne"><p class="an">2026</p><div><h3>Directeur artistique, job d'été</h3><p class="ou">AREV COM, Paris 14e</p><ul><li>Contrat saisonnier obtenu après un premier stage réussi dans l'agence</li><li>Visuels print et digitaux pour l'agence et ses clients</li><li>Participation à l'identité visuelle de projets</li></ul></div></div>
+      <div class="ligne"><p class="an">2026</p><div><h3>Assistant directeur artistique, stage</h3><p class="ou">AREV COM, Paris 14e</p><ul><li>Affiche d'été des supermarchés G20, posée dans leurs magasins</li><li>Création de supports de communication print et web</li><li>Mise en page, retouche et intégration, avec l'équipe créative</li></ul></div></div>
+    </section>
+    <section><h2>Formation</h2>
+      <div class="ligne"><p class="an">2024–2027</p><div><h3>BUT Métiers du multimédia et de l'internet</h3><p class="ou">Université de Tours, à Blois</p><p>Graphisme, web, audiovisuel, communication et marketing.</p></div></div>
+      <div class="ligne"><p class="an">2021–2024</p><div><h3>Bac STI2D</h3><p class="ou">Lycée Édouard Branly</p></div></div>
+    </section>
+    <section><h2>Projets choisis</h2>
+      <div class="projets">
+        <div><img src="bureau-vallee.jpg" alt=""><b>Bureau Vallée</b><span>E-catalogues</span></div>
+        <div><img src="g20-bel-ete.jpg" alt=""><b>G20</b><span>Affiche d'été</span></div>
+        <div><img src="diapar.jpg" alt=""><b>Diapar</b><span>Agenda 2027</span></div>
+        <div><img src="blois-go.jpg" alt=""><b>Blois Go</b><span>Application</span></div>
+        <div><img src="smashy.jpg" alt=""><b>Smashy</b><span>Identité visuelle</span></div>
+      </div>
+    </section>
+  </div>
+</main>
+<script>{ const t = new URLSearchParams(location.search).get('tel'); if (t) { const e = document.getElementById('tel'); e.textContent = t; e.hidden = false; } }</script>
+</body>
+</html>
